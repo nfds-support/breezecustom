@@ -78,6 +78,17 @@ describe('portal_branding.enable_hour_block export policy (block hours W04)', ()
   });
 });
 
+describe('portal_branding.enable_solutions export policy (solution portal phase 1)', () => {
+  it('is mapped and included (plain boolean, not jsonb/bytea)', () => {
+    expect(
+      getTenantExportPolicyRegistry()['portal_branding']?.columns['enable_solutions']?.decision,
+    ).toBe('include');
+    expect(
+      (getTableColumns(portalBranding) as Record<string, { name: string }>)['enableSolutions']?.name,
+    ).toBe('enable_solutions');
+  });
+});
+
 describe('portal_branding.enable_trust_page_editing export policy (Trust Center W3d)', () => {
   it('is mapped and included (plain boolean, not jsonb/bytea)', () => {
     expect(

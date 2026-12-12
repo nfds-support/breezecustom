@@ -142,7 +142,7 @@ export function routeOwnTest(path, context) {
   const prefixJobs = {
     'apps/web/': 'test-web', 'apps/portal/': 'test-portal', 'apps/viewer/': 'test-viewer', 'apps/helper/': 'test-helper',
     'apps/mobile/': 'test-mobile', 'packages/shared/': 'test-shared', 'packages/document-ui/': 'test-document-ui',
-    'packages/extension-sdk/': 'test-api', 'ee/workspace/': 'test-api',
+    'packages/extension-sdk/': 'test-api', 'ee/workspace/': 'test-api', 'ee/solutions/': 'test-api',
     'packages/office-addin-core/': 'test-office-addin-core',
     ...Object.fromEntries(['excel', 'word', 'powerpoint', 'outlook'].map(p => [`apps/${p}-addin/`, `test-${p}-addin`])),
     ...Object.fromEntries(['graph-read', 'graph-actions', 'communications'].map(p => [`apps/m365-${p}-executor/`, `test-m365-${p}-executor`])),

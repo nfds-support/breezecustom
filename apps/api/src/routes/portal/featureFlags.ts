@@ -124,6 +124,10 @@ const STRICT_PORTAL_FEATURES: Record<StrictPortalGateFlag,{ error: string; code:
     error: 'Documents are not enabled for this portal',
     code: 'PORTAL_DOCUMENTS_DISABLED',
   },
+  enableSolutions: {
+    error: 'Solutions are not enabled for this portal',
+    code: 'PORTAL_SOLUTIONS_DISABLED',
+  },
   enableLifecycle: {
     error: 'Hardware lifecycle is not enabled for this portal',
     code: 'PORTAL_LIFECYCLE_DISABLED',
@@ -291,6 +295,7 @@ export const PORTAL_SECTION_GATES = [
   // (documentBytesGate in index.ts). Mounted by hand next to that wrapper.
   // documents: routes/orgDocuments.ts list/read (documents:read)
   { key: 'documents', pathPrefix: '/documents', flags: ['enableDocuments'], routeFile: 'documents.ts', customMount: true, staffPermissions: [PERMISSION_GRANTS.DOCUMENTS_READ] },
+  { key: 'solutions', pathPrefix: '/solutions', flags: ['enableSolutions'], routeFile: 'solutions.ts', staffPermissions: [PERMISSION_GRANTS.TICKETS_READ] },
   // Exact-path wrapper that must run before the generic /tickets/* middleware.
   // ticketUsage: routes/tickets/tickets.ts (tickets:read)
   { key: 'ticketUsage', pathPrefix: '/tickets/usage', flags: ['enableSupportUsage'], routeFile: 'tickets.ts', exact: true, customMount: true, staffPermissions: [PERMISSION_GRANTS.TICKETS_READ] },

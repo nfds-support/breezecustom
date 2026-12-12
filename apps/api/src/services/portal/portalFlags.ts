@@ -16,6 +16,7 @@ export const PORTAL_VISIBILITY_FLAG_KEYS = [
   'enableSupportUsage',
   'enableService',
   'enableDocuments',
+  'enableSolutions',
   'enableLifecycle',
   'enableHardwareHealth',
   'enableHardwareInventory',

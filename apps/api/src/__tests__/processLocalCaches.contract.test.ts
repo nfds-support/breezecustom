@@ -162,7 +162,7 @@ const CACHES: Record<string, Classification> = {
 };
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..');
-const SCAN_ROOTS = ['apps/api/src', 'ee/workspace/src'];
+const SCAN_ROOTS = ['apps/api/src', 'ee/workspace/src', 'ee/solutions/src'];
 
 const CACHE_WORDS = new Set(['cache', 'cached', 'caches', 'memo', 'memoized', 'memos']);
 // The optional type annotation may contain `=>` (a function type), never a bare `=`.

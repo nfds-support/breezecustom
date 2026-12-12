@@ -76,7 +76,7 @@ describe.each(['api', 'web'])('release %s compilation reuse', (app) => {
     expect(String(publishStep.with?.['build-contexts']).trim()).toBe('release-dist=${{ runner.temp }}/release-dist');
 
     const exported = [...required(stages(dockerfile).get('release-dist'), 'release-dist stage').body.matchAll(/^COPY --from=builder (\S+) (\S+)$/gm)];
-    expect(exported).toHaveLength(app === 'api' ? 2 : 1);
+    expect(exported).toHaveLength(app === 'api' ? 3 : 1);
     for (const match of exported) {
       const source = required(match[1], 'exported source path');
       const destination = required(match[2], 'exported destination path');

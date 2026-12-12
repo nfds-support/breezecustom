@@ -2354,6 +2354,10 @@
           "label": "Documenti",
           "description": "Consente ai clienti di scaricare i documenti condivisi."
         },
+        "enableSolutions": {
+          "label": "Soluzioni",
+          "description": "Mostra le soluzioni che il team ospita per questa organizzazione, con ticket, host attivi, fatturazione, versioni e avvisi."
+        },
         "enableLifecycle": {
           "label": "Ciclo di vita dell'hardware",
           "description": "Mostra il piano di sostituzione aggiornato dei dispositivi del cliente."

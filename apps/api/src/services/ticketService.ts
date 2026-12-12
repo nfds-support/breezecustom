@@ -17,6 +17,7 @@ import { assertTicketMoveCurrencyCompatible, type MoveCurrencyGuardDetails } fro
 import { assertNoPendingApprovalRequest } from './ticketMoveApprovalGuard';
 import { assertNoHourBlockDrawnTime } from './ticketMoveHourBlockGuard';
 import { TICKET_ORG_DENORMALIZED_TABLES } from './ticketOrgMoveLockOrder';
+import { getExtensionTicketOrgRewriteTables } from '../extensions/tenancyRegistry';
 import { removedTicketLinksFromRows, scheduleTicketLinkRemovalNotes, type RemovedTicketLink } from './ticketLinkMoveNotes';
 import { lockOrgTicketLinks } from './ticketLinkLock';
 import { lockTicketForWrite, type LockedTicketRow } from './ticketRowLock';
@@ -4768,7 +4769,7 @@ export async function moveTicketOrg(
     // UPDATE per table, in array order, so the shared lock order holds) — the
     // ruling timeEntryService already applies when an entry relinks across
     // orgs. The device axis re-points it to the device's target site instead.
-    for (const table of TICKET_ORG_DENORMALIZED_TABLES) {
+    for (const table of [...TICKET_ORG_DENORMALIZED_TABLES, ...getExtensionTicketOrgRewriteTables()]) {
       await tx.execute(
         table === 'time_entries'
           ? sql`UPDATE ${sql.identifier(table)} SET org_id = ${targetOrgId}::uuid, site_id = NULL WHERE ticket_id = ${ticketId}::uuid`

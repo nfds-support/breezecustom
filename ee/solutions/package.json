@@ -1,0 +1,27 @@
+{
+  "name": "@breeze/ext-solutions",
+  "version": "0.1.0",
+  "private": true,
+  "license": "SEE LICENSE IN ../LICENSE",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build:web": "tsup --config tsup.web.config.ts",
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@breeze/extension-sdk": "workspace:*",
+    "@breeze/extension-web-sdk": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "hono": "4.13.23",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "happy-dom": "^21.0.4",
+    "tsup": "9.0.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

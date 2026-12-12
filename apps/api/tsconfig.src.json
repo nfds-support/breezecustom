@@ -23,7 +23,8 @@
     "../../packages/shared/src/**/*",
     "../../packages/shared/src/**/*.json",
     "../../packages/extension-sdk/src/**/*",
-    "../../ee/workspace/src/**/*"
+    "../../ee/workspace/src/**/*",
+    "../../ee/solutions/src/**/*"
   ],
   // Test-only files belong to tsconfig.tests.json. Runtime code must never
   // import them: that is reported here as TS6307.
@@ -34,6 +35,7 @@
     "../../**/*.test.tsx",
     "../../**/__tests__/**",
     "../../ee/workspace/src/web/**",
+    "../../ee/solutions/src/web/**",
     "src/**/*.fixtures.ts"
   ]
 }

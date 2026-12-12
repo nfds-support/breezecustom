@@ -71,6 +71,7 @@ describe('portal section gate table (#9350)', () => {
     vulnerabilities: ['devices:read'],
     supportUsage: ['tickets:read', 'contracts:read'],
     documents: ['documents:read'],
+    solutions: ['tickets:read'],
     ticketUsage: ['tickets:read'],
   };
 

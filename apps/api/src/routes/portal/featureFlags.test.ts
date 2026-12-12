@@ -76,6 +76,7 @@ describe('createPortalFeatureGateStrict', () => {
     ['enableSupportUsage', 'PORTAL_SUPPORT_USAGE_DISABLED'],
     ['enableService', 'PORTAL_SERVICE_DISABLED'],
     ['enableDocuments', 'PORTAL_DOCUMENTS_DISABLED'],
+    ['enableSolutions', 'PORTAL_SOLUTIONS_DISABLED'],
     ['enableLifecycle', 'PORTAL_LIFECYCLE_DISABLED'],
     ['enableHardwareHealth', 'PORTAL_HARDWARE_HEALTH_DISABLED'],
     ['enableHardwareInventory', 'PORTAL_HARDWARE_INVENTORY_DISABLED'],

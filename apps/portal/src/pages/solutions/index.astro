@@ -1,0 +1,30 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import { SolutionList } from '../../components/portal/SolutionList';
+import { PageHeader, ErrorNotice } from '../../components/portal/ui';
+import { portalApi } from '../../lib/api';
+import { buildServerApiConfig } from '../../lib/server';
+import { redirectToLoginAfter401 } from '../../lib/session';
+import { isPortalPageDisabled, redirectToPortalHomeAfterDisabled } from '../../lib/visibilityGate';
+
+const response = await portalApi.getSolutions(buildServerApiConfig(Astro.request));
+
+if (response.statusCode === 401) {
+  return redirectToLoginAfter401(Astro);
+}
+
+if (isPortalPageDisabled(response)) {
+  return redirectToPortalHomeAfterDisabled(Astro);
+}
+---
+
+<PortalLayout title="Solutions">
+  {response.data ? (
+    <SolutionList client:load solutions={response.data.data} />
+  ) : (
+    <div data-testid="portal-solutions-error">
+      <PageHeader title="Solutions" lede="The hosted solutions your IT team runs for you." />
+      <ErrorNotice>We couldn't load your solutions just now. Your IT team can help.</ErrorNotice>
+    </div>
+  )}
+</PortalLayout>

@@ -1,0 +1,47 @@
+---
+import PortalLayout from '../../../../layouts/PortalLayout.astro';
+import { PageHeader, ErrorNotice } from '../../../../components/portal/ui';
+import { portalApi } from '../../../../lib/api';
+import { buildServerApiConfig } from '../../../../lib/server';
+import { redirectToLoginAfter401 } from '../../../../lib/session';
+import { isPortalPageDisabled, redirectToPortalHomeAfterDisabled } from '../../../../lib/visibilityGate';
+import { withBase } from '../../../../lib/basePath';
+
+const solutionId = Astro.params.id ?? '';
+const ticketId = Astro.params.ticketId ?? '';
+const response = await portalApi.getSolutionTicket(solutionId, ticketId, buildServerApiConfig(Astro.request));
+
+if (response.statusCode === 401) {
+  return redirectToLoginAfter401(Astro);
+}
+if (isPortalPageDisabled(response)) {
+  return redirectToPortalHomeAfterDisabled(Astro);
+}
+
+const ticket = response.data?.data.ticket;
+const comments = response.data?.data.comments ?? [];
+---
+
+<PortalLayout title="Solution ticket">
+  {ticket ? (
+    <div data-testid="portal-solution-ticket">
+      <PageHeader title={ticket.subject} lede={`${ticket.ticketNumber} · ${ticket.status}`} />
+      <p>{ticket.description}</p>
+      {ticket.canReply ? (
+        <p><a href={withBase(`/tickets/${ticket.id}`)}>Reply on the support ticket</a></p>
+      ) : (
+        <p data-testid="portal-solution-ticket-readonly">You can read this ticket. Replies stay with the person who sent it.</p>
+      )}
+      <ul>
+        {comments.map((comment) => (
+          <li>{comment.authorName}: {comment.content}</li>
+        ))}
+      </ul>
+    </div>
+  ) : (
+    <div data-testid="portal-solution-ticket-error">
+      <PageHeader title="Ticket" />
+      <ErrorNotice>We couldn't load this ticket just now. Your IT team can help.</ErrorNotice>
+    </div>
+  )}
+</PortalLayout>

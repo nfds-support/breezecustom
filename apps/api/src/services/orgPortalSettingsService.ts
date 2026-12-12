@@ -57,6 +57,7 @@ export const PORTAL_SETTINGS_DEFAULTS = {
   enableSupportUsage: false,
   enableService: false,
   enableDocuments: false,
+  enableSolutions: false,
   enableLifecycle: false,
   enableHardwareHealth: false,
   enableHardwareInventory: false,
@@ -94,6 +95,7 @@ export type PortalSettingsRow = {
   enableSupportUsage: boolean;
   enableService: boolean;
   enableDocuments: boolean;
+  enableSolutions: boolean;
   enableLifecycle: boolean;
   enableHardwareHealth: boolean;
   enableHardwareInventory: boolean;
@@ -139,6 +141,7 @@ export const portalSettingsColumns = () => ({
   enableSupportUsage: portalBranding.enableSupportUsage,
   enableService: portalBranding.enableService,
   enableDocuments: portalBranding.enableDocuments,
+  enableSolutions: portalBranding.enableSolutions,
   enableLifecycle: portalBranding.enableLifecycle,
   enableHardwareHealth: portalBranding.enableHardwareHealth,
   enableHardwareInventory: portalBranding.enableHardwareInventory,
@@ -179,6 +182,7 @@ export function toPortalSettingsResponse(orgId: string, row?: PortalSettingsRow)
     enableSupportUsage: row.enableSupportUsage,
     enableService: row.enableService,
     enableDocuments: row.enableDocuments,
+    enableSolutions: row.enableSolutions,
     enableLifecycle: row.enableLifecycle,
     enableHardwareHealth: row.enableHardwareHealth,
     enableHardwareInventory: row.enableHardwareInventory,
@@ -373,6 +377,7 @@ export async function applyOrgPortalSettings(
         enableSupportUsage: row.enableSupportUsage,
         enableService: row.enableService,
         enableDocuments: row.enableDocuments,
+        enableSolutions: row.enableSolutions,
         enableLifecycle: row.enableLifecycle,
         enableHardwareHealth: row.enableHardwareHealth,
         enableHardwareInventory: row.enableHardwareInventory,

@@ -144,6 +144,7 @@ services:
       # a developer can switch it off in .env to reproduce the default-off boot
       # path without editing this file. Matches docker-compose.yml's convention.
       BREEZE_WORKSPACE_ENABLED: ${BREEZE_WORKSPACE_ENABLED:-true}
+      BREEZE_SOLUTIONS_ENABLED: ${BREEZE_SOLUTIONS_ENABLED:-false}
     ports:
       - "${BREEZE_DEV_BIND_ADDR:-127.0.0.1}:3001:3001"
     volumes:
@@ -160,6 +161,9 @@ services:
       # to its tenancy / orgExportColumns is invisible to the running container
       # while the migrations beside it are live — the two would silently drift.
       - ./ee/workspace/manifest.json:/app/ee/workspace/manifest.json:ro
+      - ./ee/solutions/src:/app/ee/solutions/src:cached
+      - ./ee/solutions/migrations:/app/ee/solutions/migrations:ro
+      - ./ee/solutions/manifest.json:/app/ee/solutions/manifest.json:ro
       # Mount config files
       - ./apps/api/package.json:/app/apps/api/package.json:ro
       - ./apps/api/tsconfig.json:/app/apps/api/tsconfig.json:ro

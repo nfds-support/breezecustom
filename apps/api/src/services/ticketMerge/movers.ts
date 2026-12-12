@@ -29,6 +29,7 @@
 import { sql } from 'drizzle-orm';
 import { lockTicketsForWrite, type DbExecutor } from '../ticketRowLock';
 import { TICKET_ORG_DENORMALIZED_TABLES } from '../ticketOrgMoveLockOrder';
+import { getExtensionTicketOrgRewriteTables } from '../../extensions/tenancyRegistry';
 import { reresolveMovedTicketCalendars } from '../businessCalendars/reresolve';
 
 type Tx = Pick<DbExecutor, 'execute' | 'select' | 'update'>;
@@ -94,7 +95,7 @@ export async function carryMergedTombstonesInTx(
     DELETE FROM ticket_external_refs WHERE ticket_id IN (${list}) AND partner_id IS DISTINCT FROM ${targetPartner}`);
   await tx.execute(sql`
     DELETE FROM partner_api_idempotency_keys WHERE ticket_id IN (${list}) AND partner_id IS DISTINCT FROM ${targetPartner}`);
-  for (const table of TICKET_ORG_DENORMALIZED_TABLES) {
+  for (const table of [...TICKET_ORG_DENORMALIZED_TABLES, ...getExtensionTicketOrgRewriteTables()]) {
     await tx.execute(table === 'time_entries'
       ? sql`UPDATE ${sql.identifier(table)} SET org_id = ${targetOrgId}::uuid, site_id = NULL WHERE ticket_id IN (${list})`
       : sql`UPDATE ${sql.identifier(table)} SET org_id = ${targetOrgId}::uuid WHERE ticket_id IN (${list})`);

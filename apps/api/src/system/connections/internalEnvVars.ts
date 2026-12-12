@@ -166,6 +166,7 @@ export const INTERNAL_ENV_VARS: Readonly<Record<string, string>> = {
   BREEZE_VENDOR_CANARY_DISABLED: 'vendor canary feature:vendor kill switch (#11065 observe-first)',
   BREEZE_VENDOR_CANARY_PARTNER_IDS: 'vendor canary partner list (#11065 observe-first, empty = off)',
   BREEZE_PLATFORM_ADMINS: 'platform-admin bootstrap list',
+  BREEZE_SOLUTIONS_ENABLED: 'built-in solutions extension load flag',
   BREEZE_REGION: 'hosted topology label',
   BREEZE_ROLE: 'process role (api/worker)',
   BREEZE_SEED_E2E_FORCE: 'E2E seed toggle',

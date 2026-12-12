@@ -16,6 +16,7 @@ import {
 } from '@breeze/extension-sdk';
 import type { ExtensionTenancyDeclaration } from '@breeze/extension-sdk';
 import workspaceExtension from '@breeze/ext-workspace';
+import solutionsExtension from '@breeze/ext-solutions';
 
 /** One statically-imported, first-party extension. */
 export interface BuiltinExtension {
@@ -259,6 +260,14 @@ export const BUILTINS: readonly BuiltinExtension[] = [
     // BREEZE_WISP_ENABLED — the connector needs pgvector and the engine does
     // not, so enabling Wisp must never imply loading this built-in.
     enableEnvAliases: ['BREEZE_WISP_CONNECTOR_ENABLED'],
+  }),
+  defineBuiltin({
+    module: solutionsExtension,
+    name: 'solutions',
+    packageDir: 'ee/solutions',
+    packageName: '@breeze/ext-solutions',
+    helperRoutes: false,
+    enableEnvVar: 'BREEZE_SOLUTIONS_ENABLED',
   }),
 ];
 

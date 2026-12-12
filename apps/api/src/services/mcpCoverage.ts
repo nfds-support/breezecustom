@@ -742,6 +742,7 @@ export const MCP_COVERAGE: Readonly<Record<string, McpCoverageEntry>> = {
   'portal/security.ts': { exempt: 'portal' },
   'portal/trustPageLink.ts': { exempt: 'portal', note: 'Customer dashboard link to the org\'s public trust page; read-only, no MCP surface.' },
   'portal/service.ts': { exempt: 'portal' },
+  'portal/solutions.ts': { exempt: 'portal' },
   'portal/tickets.ts': { exempt: 'portal' },
   'portal/trustPage.ts': { exempt: 'portal', note: 'Customer org-admin edits of their own trust page draft (Trust Center W3d); human-only, publishing stays with the MSP.' },
   'psa.ts': { tools: ['query_psa_status'] },

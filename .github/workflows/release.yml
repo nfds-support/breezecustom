@@ -79,6 +79,14 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Upload built-in solutions web bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: api-solutions-dist
+          path: ${{ runner.temp }}/api-release/ee/solutions/dist
+          if-no-files-found: error
+          retention-days: 30
+
   # Built-in YARA detection-rule pack (#6263 W03b). Server-side content, not
   # an agent binary: built for BOTH release kinds (no classify-release gate),
   # listed in the signed release-artifact-manifest.json like every other
@@ -3655,6 +3663,12 @@ jobs:
         with:
           name: api-workspace-dist
           path: ${{ runner.temp }}/release-dist/ee/workspace/dist
+
+      - name: Download built-in solutions web bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: api-solutions-dist
+          path: ${{ runner.temp }}/release-dist/ee/solutions/dist
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4

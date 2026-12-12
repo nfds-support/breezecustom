@@ -154,6 +154,14 @@ const RUNNERS: Partial<Record<PortalSectionKey, Runner>> = {
   documents: async ({ orgId, timezone, now }) => ({
     data: await documentsForOrg(orgId, { timezone, now }),
   }),
+  solutions: async ({ orgId }) => {
+    const rows = await db.execute(sql`
+      SELECT id, name, status FROM solutions_solutions
+       WHERE org_id = ${orgId}::uuid AND status = 'active'
+       ORDER BY name
+    `);
+    return { data: { data: Array.isArray(rows) ? rows : [] } };
+  },
 };
 
 export const PORTAL_PREVIEW_SECTION_KEYS = Object.keys(RUNNERS) as PortalSectionKey[];

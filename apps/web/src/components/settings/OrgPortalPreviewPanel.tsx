@@ -48,6 +48,7 @@ const SECTION_TOGGLE: Record<string, string> = {
   vulnerabilities: 'enableVulnerabilityDetail',
   supportUsage: 'enableSupportUsage',
   documents: 'enableDocuments',
+  solutions: 'enableSolutions',
 };
 
 /** Org record tabs a readiness check can deep-link to (hash state). */

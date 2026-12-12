@@ -1225,8 +1225,26 @@ describe('loadBuiltinExtensions — helperRoutes staging', () => {
 });
 
 describe('BUILTIN_EXTENSION_NAMES', () => {
-  it('names the workspace extension (the first and only built-in)', () => {
-    expect([...BUILTIN_EXTENSION_NAMES]).toEqual(['workspace']);
+  it('names the workspace and solutions built-ins', () => {
+    expect([...BUILTIN_EXTENSION_NAMES]).toEqual(['workspace', 'solutions']);
+  });
+
+  it('gates the solutions built-in on BREEZE_SOLUTIONS_ENABLED, default off', () => {
+    const solutions = BUILTINS.find((builtin) => builtin.name === 'solutions');
+    expect(solutions?.enableEnvVar).toBe('BREEZE_SOLUTIONS_ENABLED');
+
+    const previous = process.env.BREEZE_SOLUTIONS_ENABLED;
+    try {
+      delete process.env.BREEZE_SOLUTIONS_ENABLED;
+      expect(isBuiltinEnabled(solutions!)).toBe(false);
+      process.env.BREEZE_SOLUTIONS_ENABLED = 'true';
+      expect(isBuiltinEnabled(solutions!)).toBe(true);
+      process.env.BREEZE_SOLUTIONS_ENABLED = '1';
+      expect(isBuiltinEnabled(solutions!)).toBe(false);
+    } finally {
+      if (previous === undefined) delete process.env.BREEZE_SOLUTIONS_ENABLED;
+      else process.env.BREEZE_SOLUTIONS_ENABLED = previous;
+    }
   });
 
   /**
@@ -1330,6 +1348,14 @@ describe('BUILTIN_EXTENSION_NAMES', () => {
     expect(() => workspace!.manifest).not.toThrow();
     expect(workspace!.manifest.name).toBe('workspace');
   });
+
+  it('resolves the real solutions manifest against the static registry name', () => {
+    const solutions = BUILTINS.find((builtin) => builtin.name === 'solutions');
+    expect(solutions).toBeDefined();
+    expect(() => solutions!.manifest).not.toThrow();
+    expect(solutions!.manifest.name).toBe('solutions');
+    expect(solutions!.manifest.tenancy.orgCascadeDeleteTables).toContain('solutions_solutions');
+  });
 });
 
 /**
@@ -1353,18 +1379,16 @@ describe('built-in tenancy participates in the tenant-export contract', () => {
     }
   }
 
-  it('classifies every org-cascade table the workspace built-in declares', () => {
-    const [workspace] = builtinTenancyDeclarations();
-    expect(workspace?.orgCascadeDeleteTables.length).toBeGreaterThan(0);
+  it('classifies every org-cascade table the built-ins declare', () => {
+    const declared = builtinTenancyDeclarations().flatMap((declaration) => declaration.orgCascadeDeleteTables);
+    expect(declared.length).toBeGreaterThan(0);
     publishBuiltinTenancy();
 
-    // Without `tenancy.orgExportColumns` in ee/workspace/manifest.json this
+    // Without `tenancy.orgExportColumns` in a built-in manifest this
     // throws `[tenantExport] extension table "..." is missing an export
     // classification`.
     const classified = getExtensionOrgExportColumns();
-    expect(Object.keys(classified).sort()).toEqual(
-      [...workspace!.orgCascadeDeleteTables].sort(),
-    );
+    expect(Object.keys(classified).sort()).toEqual([...declared].sort());
 
     // Every table classifies a non-empty column set, and include/exclude never
     // overlap (assertUniqueExportColumns throws otherwise).
@@ -1380,7 +1404,7 @@ describe('built-in tenancy participates in the tenant-export contract', () => {
     publishBuiltinTenancy();
     const registry = getTenantExportPolicyRegistry();
 
-    for (const table of builtinTenancyDeclarations()[0]!.orgCascadeDeleteTables) {
+    for (const table of builtinTenancyDeclarations().flatMap((declaration) => declaration.orgCascadeDeleteTables)) {
       expect(registry[table]?.organizationKey, `missing policy for ${table}`).toBe('org_id');
     }
   });
@@ -1421,6 +1445,7 @@ describe('built-in tenancy participates in the org-merge contract (#4165)', () =
 
     // The extension's tables are actually in the walk (not vacuously absent).
     expect(getOrgCascadeDeleteOrder()).toContain('workspace_org_settings');
+    expect(getOrgCascadeDeleteOrder()).toContain('solutions_solutions');
     // A one-row-per-org settings table must never plain-repoint: the survivor's
     // own row would collide on the org_id primary key.
     expect(policies.get('workspace_org_settings')).toEqual({ kind: 'keep-survivor' });

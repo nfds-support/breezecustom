@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { withBase } from '../../lib/basePath';
 import { portalApi } from '../../lib/api';
 import { EmptyState, ErrorNotice, PageHeader } from './ui';
 
@@ -73,7 +74,7 @@ function SectionBody({ tab, payload, solutionId }: { tab: Tab; payload: unknown;
       <ul data-testid="portal-solution-tickets">
         {data.map((ticket) => (
           <li key={ticket.id}>
-            <a href={`/solutions/${solutionId}/tickets/${ticket.id}`}>{ticket.ticketNumber} {ticket.subject}</a> {ticket.status}
+            <a href={withBase(`/solutions/${solutionId}/tickets/${ticket.id}`)}>{ticket.ticketNumber} {ticket.subject}</a> {ticket.status}
           </li>
         ))}
       </ul>
@@ -96,7 +97,7 @@ function SectionBody({ tab, payload, solutionId }: { tab: Tab; payload: unknown;
     return (
       <div data-testid="portal-solution-billing">
         <ul>{(body.data?.contracts ?? []).map((contract) => <li key={contract.id}>{contract.name} — {contract.billing === 'not_yet_billing' ? 'not yet billing' : contract.billing}</li>)}</ul>
-        <ul>{(body.data?.invoices ?? []).map((invoice) => <li key={invoice.id}><a href={`/invoices/${invoice.id}`}>{invoice.invoiceNumber ?? invoice.id}</a> {invoice.status} {invoice.total}</li>)}</ul>
+        <ul>{(body.data?.invoices ?? []).map((invoice) => <li key={invoice.id}><a href={withBase(`/invoices/${invoice.id}`)}>{invoice.invoiceNumber ?? invoice.id}</a> {invoice.status} {invoice.total}</li>)}</ul>
       </div>
     );
   }

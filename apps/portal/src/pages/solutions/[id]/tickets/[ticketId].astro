@@ -1,10 +1,11 @@
 ---
-import PortalLayout from '../../../../../layouts/PortalLayout.astro';
-import { PageHeader, ErrorNotice } from '../../../../../components/portal/ui';
-import { portalApi } from '../../../../../lib/api';
-import { buildServerApiConfig } from '../../../../../lib/server';
-import { redirectToLoginAfter401 } from '../../../../../lib/session';
-import { isPortalPageDisabled, redirectToPortalHomeAfterDisabled } from '../../../../../lib/visibilityGate';
+import PortalLayout from '../../../../layouts/PortalLayout.astro';
+import { PageHeader, ErrorNotice } from '../../../../components/portal/ui';
+import { portalApi } from '../../../../lib/api';
+import { buildServerApiConfig } from '../../../../lib/server';
+import { redirectToLoginAfter401 } from '../../../../lib/session';
+import { isPortalPageDisabled, redirectToPortalHomeAfterDisabled } from '../../../../lib/visibilityGate';
+import { withBase } from '../../../../lib/basePath';
 
 const solutionId = Astro.params.id ?? '';
 const ticketId = Astro.params.ticketId ?? '';
@@ -27,7 +28,7 @@ const comments = response.data?.data.comments ?? [];
       <PageHeader title={ticket.subject} lede={`${ticket.ticketNumber} · ${ticket.status}`} />
       <p>{ticket.description}</p>
       {ticket.canReply ? (
-        <p><a href={`/tickets/${ticket.id}`}>Reply on the support ticket</a></p>
+        <p><a href={withBase(`/tickets/${ticket.id}`)}>Reply on the support ticket</a></p>
       ) : (
         <p data-testid="portal-solution-ticket-readonly">You can read this ticket. Replies stay with the person who sent it.</p>
       )}

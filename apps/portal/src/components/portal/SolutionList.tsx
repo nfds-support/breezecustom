@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/basePath';
 import { EmptyState, PageHeader, ROW, CELL, TH } from './ui';
 
 export type PortalSolutionSummary = {
@@ -25,7 +26,7 @@ export function SolutionList({ solutions }: { solutions: PortalSolutionSummary[]
             {solutions.map((solution) => (
               <tr key={solution.id} className={ROW} data-testid={`portal-solution-row-${solution.id}`}>
                 <td className={CELL}>
-                  <a href={`/solutions/${solution.id}`}>{solution.name}</a>
+                  <a href={withBase(`/solutions/${solution.id}`)}>{solution.name}</a>
                   {solution.summary ? <p>{solution.summary}</p> : null}
                 </td>
                 <td className={CELL}>{solution.hostingNote ?? ''}</td>

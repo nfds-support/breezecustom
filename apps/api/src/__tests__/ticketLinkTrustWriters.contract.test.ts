@@ -85,9 +85,9 @@ const RULES: ReadonlyArray<{ name: string; pattern: RegExp; allowed: readonly st
     allowed: ['routes/tickets/tickets.ts'],
   },
   {
-    name: 'a verified requester value',
+    name: 'a verified requester value (portal ticket create, including a solution-linked portal ticket)',
     pattern: /requesterVerification\s*:\s*'(matched_contact|portal_user)'/,
-    allowed: ['routes/portal/tickets.ts'],
+    allowed: ['routes/portal/solutions.ts', 'routes/portal/tickets.ts'],
   },
   {
     name: "inbound email's matched_contact verdict",

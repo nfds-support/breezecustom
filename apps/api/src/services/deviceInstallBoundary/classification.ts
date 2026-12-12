@@ -35,7 +35,6 @@ export type InstallBoundaryClass =
  */
 export const FK_LESS_DEVICE_REFERENCES: ReadonlyArray<{ table: string; column: string }> = [
   { table: 'ai_agent_fix_watches', column: 'device_id' },
-  { table: 'solutions_maintenance_plans', column: 'device_id' },
   { table: 'ai_unattended_exposure', column: 'device_id' },
   { table: 'automation_runs', column: 'target_device_ids' },
   { table: 'backup_snapshot_origins', column: 'origin_device_id' },

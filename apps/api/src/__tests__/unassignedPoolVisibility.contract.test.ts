@@ -147,6 +147,7 @@ const EPHEMERAL_ONLY: Record<string, string> = {
   'routes/partnerApi/deviceStatus.ts': 'partner API reach (partnerApiAuth) never includes the holding org; same org set as /devices',
   'routes/partnerApi/devices.ts': 'partner API reach (partnerApiAuth) never includes the holding org',
   'routes/portal/assets.ts': 'portal users belong to one customer org, never a holding org',
+  'routes/portal/solutions.ts': 'portal users belong to one customer org, never a holding org',
   'services/portal/deviceReadModel.ts': 'portal users belong to one customer org, never a holding org',
   'services/portal/hardwareHealthReadModel.ts': 'portal users belong to one customer org, never a holding org',
   'services/portal/hardwareInventoryReadModel.ts': 'portal users belong to one customer org, never a holding org',
@@ -236,8 +237,10 @@ const EPHEMERAL_ONLY: Record<string, string> = {
  * notParkedDeviceCondition()), which carries it now; two files left, one came in.
  * 92 → 93: services/deviceIdentityCollisionAlert.ts, the hostname check a
  * heartbeat rename runs (notParkedDeviceCondition() beside the filter).
+ * 93 → 94: routes/portal/solutions.ts, the solution infrastructure list
+ * (EPHEMERAL_ONLY: portal users belong to one customer org, never a holding org).
  */
-const EPHEMERAL_DISCOVERED_FILES = 93;
+const EPHEMERAL_DISCOVERED_FILES = 94;
 
 describe('contract: device counts and listings leave parked devices out', () => {
   const found = DEVICE_FILES

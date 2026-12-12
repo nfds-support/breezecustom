@@ -374,6 +374,7 @@ const WRITE_ROUTES_WITHOUT_PERMISSION_GATE: Record<string, string> = {
   // routes/portal/reports.ts
   'POST /api/v1/portal/reports/generate': 'portal session: portal session auth (portalAuthMiddleware)',
   // routes/portal/tickets.ts
+  'POST /api/v1/portal/solutions/:id/tickets': 'portal session: portal session auth (portalAuthMiddleware)',
   'POST /api/v1/portal/tickets': 'portal session: portal session auth (portalAuthMiddleware)',
   'POST /api/v1/portal/tickets/:id/comments': 'portal session: portal session auth (portalAuthMiddleware)',
   'PATCH /api/v1/portal/tickets/:id/comments/:commentId': 'portal session: portal session auth (portalAuthMiddleware)',

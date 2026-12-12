@@ -781,6 +781,7 @@ apps/portal/src/pages/reports/index.test.ts
 apps/portal/src/pages/reports/lifecycle.test.ts
 apps/portal/src/pages/security/index.test.ts
 apps/portal/src/pages/service/index.test.ts
+apps/portal/src/pages/solutions/index.test.ts
 apps/portal/src/pages/tickets/index.test.ts
 apps/portal/src/styles/chromeAccents.test.ts
 apps/portal/src/styles/documentCss.build.test.ts

@@ -184,3 +184,10 @@ export function withExtensionDeviceOrgDenormalized(core: readonly string[]): str
   const extra = getExtensionTenancy().flatMap((t) => t.deviceOrgDenormalizedTables);
   return [...core, ...dedupeAgainstCore(extra, core)];
 }
+
+/** Ticket-child tables an extension restamps after the core ticket lock order. */
+export function getExtensionTicketOrgRewriteTables(): string[] {
+  const ticket = getExtensionTenancy().flatMap((t) => t.ticketOrgDenormalizedTables ?? []);
+  const custom = getExtensionTenancy().flatMap((t) => t.customOrgRewriteTables ?? []);
+  return [...new Set([...ticket, ...custom])];
+}

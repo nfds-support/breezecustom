@@ -24,6 +24,7 @@ COPY packages/extension-sdk/package.json ./packages/extension-sdk/
 COPY packages/extension-web-sdk/package.json ./packages/extension-web-sdk/
 COPY packages/extension-testkit/package.json ./packages/extension-testkit/
 COPY ee/workspace/package.json ./ee/workspace/
+COPY ee/solutions/package.json ./ee/solutions/
 
 # Install all dependencies
 RUN pnpm install --frozen-lockfile --prefer-offline
@@ -51,6 +52,7 @@ COPY tsconfig.json ./
 # no separate build step here -- the API's own tsup build (below) bundles
 # @breeze/ext-workspace source directly via noExternal: [/^@breeze\//].
 RUN pnpm --filter @breeze/ext-workspace build:web
+RUN pnpm --filter @breeze/ext-solutions build:web
 
 # Build the API
 WORKDIR /app/apps/api
@@ -61,6 +63,7 @@ RUN pnpm build
 FROM scratch AS release-dist
 COPY --from=builder /app/apps/api/dist /apps/api/dist
 COPY --from=builder /app/ee/workspace/dist /ee/workspace/dist
+COPY --from=builder /app/ee/solutions/dist /ee/solutions/dist
 
 # Production dependency closure only. `deps` installs devDependencies too
 # (vitest, tsup, drizzle-kit, ...) because builder needs them; the runner must
@@ -143,6 +146,7 @@ COPY --from=runtime-source --chown=hono:nodejs /app/packages ./packages
 # process.cwd() -- so the copy destination must be apps/api/ee, not /app/ee.
 COPY --from=runtime-source --chown=hono:nodejs /app/ee ./apps/api/ee
 COPY --from=release-dist --chown=hono:nodejs /ee/workspace/dist ./apps/api/ee/workspace/dist
+COPY --from=release-dist --chown=hono:nodejs /ee/solutions/dist ./apps/api/ee/solutions/dist
 
 # Copy migration files for auto-migrate on startup
 COPY --from=runtime-source --chown=hono:nodejs /app/apps/api/migrations ./apps/api/migrations

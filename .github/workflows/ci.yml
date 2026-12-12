@@ -693,6 +693,14 @@ jobs:
         if: matrix.shard == 1
         run: pnpm --filter @breeze/ext-workspace typecheck
 
+      - name: Test solutions (ee)
+        if: matrix.shard == 1
+        run: pnpm --filter @breeze/ext-solutions test
+
+      - name: Type-check solutions (ee)
+        if: matrix.shard == 1
+        run: pnpm --filter @breeze/ext-solutions typecheck
+
       # W07c (#10751), shadow: how many API unit tests a related run of this
       # queue entry's own diff would select. A log line only; it changes nothing
       # this job runs, and it cannot fail the job.

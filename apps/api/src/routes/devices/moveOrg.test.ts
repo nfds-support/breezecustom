@@ -189,6 +189,7 @@ vi.mock('../../extensions/tenancyRegistry', () => ({
   withExtensionDeviceCascade: (core: readonly string[]) => [...core],
   withExtensionDeviceOrgDenormalized: (core: readonly string[]) => [...core],
   withExtensionDeviceOrgMoveDelete: (core: readonly string[]) => ['demo_things', ...core],
+  getExtensionTicketOrgRewriteTables: () => [],
 }));
 
 import { db } from '../../db';

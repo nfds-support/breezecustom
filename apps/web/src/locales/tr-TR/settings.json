@@ -2354,6 +2354,10 @@
           "label": "Belgeler",
           "description": "Müşterilerin paylaşılan belgeleri indirmesine izin verir."
         },
+        "enableSolutions": {
+          "label": "Çözümler",
+          "description": "Bu kuruluş için ekibinizin barındırdığı çözümleri; talepler, canlı sunucular, faturalama, sürümler ve bildirimlerle gösterir."
+        },
         "enableLifecycle": {
           "label": "Donanım yaşam döngüsü",
           "description": "Müşterinizin cihazları için güncel değişim planını gösterir."

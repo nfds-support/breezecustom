@@ -24,6 +24,7 @@ vi.mock('../../db', () => ({
     select: vi.fn(() => ({
       from: vi.fn(() => ({ where: vi.fn(() => ({ limit: vi.fn(() => m.brandingRow()) })) })),
     })),
+    execute: vi.fn(async () => []),
   },
 }));
 vi.mock('../../db/schema', () => {
@@ -40,6 +41,7 @@ vi.mock('../../routes/portal/ticketReadAccess', () => ({
   portalDashboardTicketScope: vi.fn((u: { id: string }) => ({ ownership: u.id })),
 }));
 
+import { db } from '../../db';
 import { PORTAL_SECTION_GATES } from '../../routes/portal/featureFlags';
 import {
   PORTAL_PREVIEW_SECTION_KEYS,
@@ -272,6 +274,7 @@ const READ_MODELS = () => [m.dashboardForOrg, m.serviceOverview, m.documentsForO
 const RUNNER_FN: Record<string, () => ReturnType<typeof vi.fn>> = {
   dashboard: () => m.dashboardForOrg, security: () => m.securityOverview, backups: () => m.backupOverview,
   reports: () => m.listPortalRuns, service: () => m.serviceOverview, documents: () => m.documentsForOrg,
+  solutions: () => db.execute as ReturnType<typeof vi.fn>,
 };
 const PU = { id: 'pu-1', contactId: 'c-1', name: 'Pat', email: 'p@x.example' };
 

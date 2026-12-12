@@ -2354,6 +2354,10 @@
           "label": "Dokumente",
           "description": "Ermöglicht Kunden den Download freigegebener Dokumente."
         },
+        "enableSolutions": {
+          "label": "Lösungen",
+          "description": "Zeigt die Lösungen, die Ihr Team für diese Organisation betreibt, mit Tickets, aktiven Hosts, Abrechnung, Versionen und Hinweisen."
+        },
         "enableLifecycle": {
           "label": "Hardware-Lebenszyklus",
           "description": "Zeigt den aktuellen Austauschplan für die Geräte Ihres Kunden."

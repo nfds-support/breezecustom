@@ -33,6 +33,7 @@ import { portalBackupRoutes } from './backups';
 import { portalReportRoutes } from './reports';
 import { portalServiceRoutes } from './service';
 import { portalDocumentRoutes } from './documents';
+import { portalSolutionsRoutes } from './solutions';
 import { portalTrustPageRoutes } from './trustPage';
 import { portalNetworkRoutes } from './network';
 import { portalHourBlockRoutes } from './hourBlock';
@@ -165,6 +166,7 @@ portalRoutes.route('/', portalBackupRoutes);
 portalRoutes.route('/', portalReportRoutes);
 portalRoutes.route('/', portalServiceRoutes);
 portalRoutes.route('/', portalDocumentRoutes);
+portalRoutes.route('/', portalSolutionsRoutes);
 // Trust Center W3d: auth is mounted above; the router carries the editor gate.
 portalRoutes.route('/trust-page', portalTrustPageRoutes);
 portalRoutes.route('/', portalNetworkRoutes);

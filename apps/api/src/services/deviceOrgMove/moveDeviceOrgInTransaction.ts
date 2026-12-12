@@ -27,6 +27,7 @@ import {
   DEVICE_ORG_FK_CASCADE_TABLES,
   rewriteDeviceSiteDenormalizedTables,
 } from '../../routes/devices/core';
+import { getExtensionTicketOrgRewriteTables } from '../../extensions/tenancyRegistry';
 import { terminalPayloadErasureSet } from '../sensitiveCommandPayload';
 import { propagateCancelledDeviceCommands } from '../commandCancelPropagation';
 import { consumeStepUpGrant, type StepUpGrantBinding } from '../mfaStepUpGrant';
@@ -1318,6 +1319,14 @@ export async function moveDeviceOrgInTransaction(
   await tx.execute(
     sql`UPDATE ${sql.identifier('ticket_approval_requests')} SET org_id = ${targetOrgId}::uuid WHERE ticket_id IN (SELECT id FROM tickets WHERE device_id = ${deviceId}::uuid)`,
   );
+
+  // Extension ticket children follow the same device-axis rewrite, after the
+  // core ticket lock order and before ticket_links are deleted.
+  for (const table of getExtensionTicketOrgRewriteTables()) {
+    await tx.execute(
+      sql`UPDATE ${sql.identifier(table)} SET org_id = ${targetOrgId}::uuid WHERE ticket_id IN (SELECT id FROM tickets WHERE device_id = ${deviceId}::uuid)`,
+    );
+  }
 
   // ticket_links (#7900 W02) — TICKET_ORG_MOVE_DELETE_TABLES, the tail of the
   // shared lock order (services/ticketOrgMoveLockOrder.ts), after

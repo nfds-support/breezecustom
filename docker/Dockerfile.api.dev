@@ -45,6 +45,7 @@ COPY packages/extension-sdk/package.json ./packages/extension-sdk/
 COPY packages/extension-web-sdk/package.json ./packages/extension-web-sdk/
 COPY packages/extension-testkit/package.json ./packages/extension-testkit/
 COPY ee/workspace/package.json ./ee/workspace/
+COPY ee/solutions/package.json ./ee/solutions/
 
 # Install all dependencies (including devDependencies for development)
 RUN pnpm install
@@ -59,6 +60,7 @@ COPY packages/extension-testkit ./packages/extension-testkit
 # builtinExtensions.ts tolerates a missing dist/web outside production, just
 # warns and keeps the extension's server routes active).
 COPY ee/workspace ./ee/workspace
+COPY ee/solutions ./ee/solutions
 
 # Set working directory to api
 WORKDIR /app/apps/api

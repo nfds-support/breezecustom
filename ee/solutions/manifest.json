@@ -1,0 +1,104 @@
+{
+  "apiVersion": "breeze.extensions/v1",
+  "name": "solutions",
+  "version": "0.1.0",
+  "routeNamespace": "solutions",
+  "requires": {
+    "breeze": ">=0.1.0 <0.2.0",
+    "serverSdk": "^1.0.0",
+    "webSdk": "^1.1.0",
+    "capabilities": ["server.routes.v1", "server.db.rls.v1", "web.pages.v1", "web.navigation.v1"]
+  },
+  "server": { "entry": "server/index.cjs" },
+  "web": {
+    "entry": "web/index.js",
+    "pages": [{ "id": "solutions", "path": "/solutions", "element": "solutions-page" }],
+    "navigation": [{ "id": "solutions", "label": "Solutions", "path": "/solutions", "order": 40 }],
+    "slots": []
+  },
+  "migrationsDir": "migrations",
+  "schemaCompatibilityFloor": "0.1.0",
+  "publicRoutes": [],
+  "agentRoutes": false,
+  "jobs": [],
+  "aiTools": [],
+  "tenancy": {
+    "orgCascadeDeleteTables": [
+      "solutions_contracts",
+      "solutions_devices",
+      "solutions_invoices",
+      "solutions_maintenance_plans",
+      "solutions_notice_deliveries",
+      "solutions_notices",
+      "solutions_portal_managers",
+      "solutions_releases",
+      "solutions_solutions",
+      "solutions_ticket_watchers",
+      "solutions_tickets"
+    ],
+    "orgMergePolicies": {
+      "solutions_contracts": { "kind": "repoint" },
+      "solutions_devices": { "kind": "repoint" },
+      "solutions_invoices": { "kind": "repoint" },
+      "solutions_maintenance_plans": { "kind": "repoint" },
+      "solutions_notice_deliveries": { "kind": "repoint" },
+      "solutions_notices": { "kind": "repoint" },
+      "solutions_portal_managers": { "kind": "repoint-dedupe", "key": ["contact_id"] },
+      "solutions_releases": { "kind": "repoint" },
+      "solutions_solutions": { "kind": "repoint-dedupe", "key": ["slug"] },
+      "solutions_ticket_watchers": { "kind": "repoint" },
+      "solutions_tickets": { "kind": "repoint-dedupe", "key": ["solution_id", "ticket_id"] }
+    },
+    "deviceCascadeDeleteTables": ["solutions_devices"],
+    "deviceOrgDenormalizedTables": ["solutions_devices", "solutions_maintenance_plans"],
+    "deviceOrgMoveDeleteTables": ["solutions_devices"],
+    "ticketOrgDenormalizedTables": ["solutions_ticket_watchers", "solutions_tickets"],
+    "customOrgRewriteTables": ["solutions_ticket_watchers", "solutions_tickets"],
+    "orgExportColumns": {
+      "solutions_solutions": {
+        "include": ["id", "org_id", "partner_id", "name", "slug", "summary", "status", "hosting_note", "created_at", "updated_at"],
+        "exclude": []
+      },
+      "solutions_portal_managers": {
+        "include": ["id", "org_id", "contact_id", "created_by", "created_at"],
+        "exclude": []
+      },
+      "solutions_devices": {
+        "include": ["id", "org_id", "solution_id", "device_id", "created_at"],
+        "exclude": []
+      },
+      "solutions_tickets": {
+        "include": ["id", "org_id", "solution_id", "ticket_id", "created_at"],
+        "exclude": []
+      },
+      "solutions_ticket_watchers": {
+        "include": ["id", "org_id", "ticket_id", "contact_id", "email", "added_by", "created_at"],
+        "exclude": []
+      },
+      "solutions_contracts": {
+        "include": ["id", "org_id", "solution_id", "contract_id", "created_at"],
+        "exclude": []
+      },
+      "solutions_invoices": {
+        "include": ["id", "org_id", "solution_id", "invoice_id", "created_at"],
+        "exclude": []
+      },
+      "solutions_releases": {
+        "include": ["id", "org_id", "solution_id", "version", "title", "release_notes", "status", "published_at", "notice_id", "created_at", "updated_at"],
+        "exclude": []
+      },
+      "solutions_maintenance_plans": {
+        "include": ["id", "org_id", "solution_id", "name", "cadence", "next_window_start", "next_window_end", "lead_days", "contract_id", "device_id", "status", "created_at", "updated_at"],
+        "exclude": []
+      },
+      "solutions_notices": {
+        "include": ["id", "org_id", "solution_id", "kind", "title", "body", "status", "window_start", "window_end", "published_at", "release_id", "maintenance_plan_id", "created_at", "updated_at"],
+        "exclude": []
+      },
+      "solutions_notice_deliveries": {
+        "include": ["id", "org_id", "notice_id", "portal_user_id", "channel", "status", "attempted_at"],
+        "exclude": []
+      }
+    }
+  }
+}

@@ -48,6 +48,7 @@ export function buildPortalNavItems(
     | 'enableSupportUsage'
     | 'enableService'
     | 'enableDocuments'
+    | 'enableSolutions'
     | 'enableNetworkVisibility'
     | 'canEditTrustPage'
   >,
@@ -98,6 +99,9 @@ export function buildPortalNavItems(
       : null,
     branding.enableDocuments === true
       ? { href: '/documents', label: 'Documents' }
+      : null,
+    branding.enableSolutions === true
+      ? { href: '/solutions', label: 'Solutions' }
       : null,
     branding.enableAssetCheckout === true
       ? { href: '/assets', label: 'Equipment' }

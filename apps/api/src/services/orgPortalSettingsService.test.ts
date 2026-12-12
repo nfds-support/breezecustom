@@ -49,7 +49,7 @@ function makeHandle(label: string) {
 const DEFAULT_ROW = {
   enableTickets: true, enableAssetCheckout: false, enableDevices: false, enableSelfService: true, enablePasswordReset: true,
   enableDashboard: false, enableSecurity: false, enableBackups: false, enableReports: false, enableSupportUsage: false,
-  enableService: false, enableDocuments: false, enableLifecycle: false, enableHardwareHealth: false,
+  enableService: false, enableDocuments: false, enableSolutions: false, enableLifecycle: false, enableHardwareHealth: false,
   enableHardwareInventory: false, enablePerformanceMetrics: false, enableSoftwareInventory: false,
   enableNetworkVisibility: false, enableEdrVisibility: false, enableNetworkAlerts: false, enableHourBlock: false,
   enablePatchDetail: false, enableVulnerabilityDetail: false, enablePhysicalPlacement: false, enableTrustPageEditing: false,

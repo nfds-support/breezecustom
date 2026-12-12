@@ -184,6 +184,8 @@ const tenancySchema = z.object({
   deviceCascadeDeleteTables: z.array(z.string()).default([]),
   deviceOrgDenormalizedTables: z.array(z.string()).default([]),
   deviceOrgMoveDeleteTables: z.array(z.string()).optional(),
+  ticketOrgDenormalizedTables: z.array(z.string()).optional(),
+  customOrgRewriteTables: z.array(z.string()).optional(),
   nonTenantTables: z.array(z.string()).optional(),
   /**
    * Install scoping. RESERVED — the host has no per-org install gate: it
@@ -316,6 +318,8 @@ const manifestSchemaV1 = z.object({
     ...manifest.tenancy.deviceCascadeDeleteTables,
     ...manifest.tenancy.deviceOrgDenormalizedTables,
     ...(manifest.tenancy.deviceOrgMoveDeleteTables ?? []),
+    ...(manifest.tenancy.ticketOrgDenormalizedTables ?? []),
+    ...(manifest.tenancy.customOrgRewriteTables ?? []),
   ];
   const nonTenantTables = manifest.tenancy.nonTenantTables ?? [];
   for (const table of [...tenantTables, ...nonTenantTables]) {

@@ -1002,6 +1002,7 @@ export interface BrandingConfig {
   enableSupportUsage?: boolean;
   enableService?: boolean;
   enableDocuments?: boolean;
+  enableSolutions?: boolean;
   enableLifecycle?: boolean;
   enableHardwareHealth?: boolean;
   enableHardwareInventory?: boolean;
@@ -1882,6 +1883,23 @@ export const portalApi = {
     config: ApiRequestConfig = {},
   ): Promise<ApiResponse<PortalDocumentsDto>> =>
     apiGet<PortalDocumentsDto>('/portal/documents', config),
+
+  getSolutions: (config: ApiRequestConfig = {}) =>
+    apiGet<{ data: Array<{ id: string; name: string; summary?: string | null; hostingNote?: string | null }> }>('/portal/solutions', config),
+  getSolution: (id: string, config: ApiRequestConfig = {}) =>
+    apiGet<{ data: { id: string; name: string; summary?: string | null; hostingNote?: string | null; hostNote?: string } }>(`/portal/solutions/${encodeURIComponent(id)}`, config),
+  getSolutionTickets: (id: string, config: ApiRequestConfig = {}) =>
+    apiGet<{ data: Array<{ id: string; ticketNumber: string; subject: string; status: string }> }>(`/portal/solutions/${encodeURIComponent(id)}/tickets`, config),
+  getSolutionTicket: (id: string, ticketId: string, config: ApiRequestConfig = {}) =>
+    apiGet<{ data: { ticket: { id: string; ticketNumber: string; subject: string; description: string; status: string; canReply: boolean }; comments: Array<{ authorName: string | null; content: string }> } }>(`/portal/solutions/${encodeURIComponent(id)}/tickets/${encodeURIComponent(ticketId)}`, config),
+  getSolutionInfrastructure: (id: string, config: ApiRequestConfig = {}) =>
+    apiGet<{ data: Array<{ id: string; hostname: string; status: string }>; note?: string }>(`/portal/solutions/${encodeURIComponent(id)}/infrastructure`, config),
+  getSolutionBilling: (id: string, config: ApiRequestConfig = {}) =>
+    apiGet<{ data: { contracts: Array<{ id: string; name: string; billing: string }>; invoices: Array<{ id: string; invoiceNumber: string | null; status: string; total: string }> } }>(`/portal/solutions/${encodeURIComponent(id)}/billing`, config),
+  getSolutionReleases: (id: string, config: ApiRequestConfig = {}) =>
+    apiGet<{ data: Array<{ id: string; version: string; title: string; releaseNotes: string }> }>(`/portal/solutions/${encodeURIComponent(id)}/releases`, config),
+  getSolutionNotices: (id: string, config: ApiRequestConfig = {}) =>
+    apiGet<{ data: Array<{ id: string; kind: string; title: string; body: string }> }>(`/portal/solutions/${encodeURIComponent(id)}/notices`, config),
 
   // A browser-navigable path, not a fetch: the session cookie authenticates the
   // download and the API streams the bytes. Never a signed object-store URL

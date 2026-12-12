@@ -2354,6 +2354,10 @@
           "label": "Documents",
           "description": "Permet aux clients de télécharger les documents partagés."
         },
+        "enableSolutions": {
+          "label": "Solutions hébergées",
+          "description": "Affiche les solutions que votre équipe héberge pour cette organisation, avec les tickets, les hôtes actifs, la facturation, les versions et les avis."
+        },
         "enableLifecycle": {
           "label": "Cycle de vie du matériel",
           "description": "Affiche le plan de remplacement à jour des appareils de votre client."

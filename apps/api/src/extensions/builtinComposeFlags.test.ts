@@ -22,7 +22,7 @@ describe('built-in enable flags reach the API container', () => {
   const flags = BUILTINS.flatMap((builtin) => builtinEnableFlags(builtin));
 
   it('covers the canonical flag and the Wisp connector alias', () => {
-    expect(flags).toEqual(expect.arrayContaining(['BREEZE_WORKSPACE_ENABLED', 'BREEZE_WISP_CONNECTOR_ENABLED']));
+    expect(flags).toEqual(expect.arrayContaining(['BREEZE_WORKSPACE_ENABLED', 'BREEZE_WISP_CONNECTOR_ENABLED', 'BREEZE_SOLUTIONS_ENABLED']));
   });
 
   it.each(RUNTIME_COMPOSE_FILES)('%s maps every built-in enable flag, defaulting off', (file) => {

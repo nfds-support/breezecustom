@@ -987,6 +987,7 @@ export const SECRET_NAME_EXCEPTIONS: Readonly<Record<string, string>> = {
   BILLING_SERVICE_URL: 'metering service base URL; values with URL userinfo are refused at runtime',
   QBO_REDIRECT_URI: 'public OAuth redirect URI registered with Intuit',
   XERO_REDIRECT_URI: 'public OAuth redirect URI registered with Xero',
+  SAGE_REDIRECT_URI: 'public OAuth redirect URI registered with Sage',
   ENROLLMENT_SECRET_ENFORCEMENT_MODE: 'enum (enforce/warn); "SECRET" names the thing it enforces',
   DELEGANT_BASE_URL: 'Delegant service base URL; values with URL userinfo are refused at runtime',
   OAUTH_RESOURCE_URL: 'public OAuth resource identifier',

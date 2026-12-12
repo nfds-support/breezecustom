@@ -210,7 +210,7 @@ async function sageFetch(operation: string, url: string, init: RequestInit, ctx?
     }
   };
   if (!ctx) return run();
-  return withProviderCallSlot(ctx.connectionId, 'sage', ctx.rate, run);
+  return withProviderCallSlot('sage', ctx.rate, ctx.connectionId, run);
 }
 
 export async function listSageBusinesses(accessToken: string): Promise<ProviderTenant[]> {

@@ -189,7 +189,7 @@ export class SageProvider implements AccountingProvider {
   async reconcileChanges(conn: AccountingConnection, since: Date | null): Promise<ChangeSet> {
     return readSagePaymentChanges(callContext(conn), conn, since);
   }
-  verifyWebhook(): boolean {
+  verifyWebhook(_signatureHeader: string, _rawBody: string, _verifierToken: string): boolean {
     return false;
   }
   paymentPushPreflight(conn: AccountingConnection): string | null {

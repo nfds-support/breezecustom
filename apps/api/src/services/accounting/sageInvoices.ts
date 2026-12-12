@@ -72,7 +72,7 @@ async function buildBody(
   const invoiceLines = [];
   for (const [index, line] of invoice.lines.entries()) {
     const remote = byLine.get(line.invoiceLineId);
-    const description = capWithSuffix(line.description, 2000, line.descriptionSuffix);
+    const description = capWithSuffix(line.description, line.descriptionSuffix ?? '', 2000);
     invoiceLines.push({
       description: line.serviceDate ? `${description} (${line.serviceDate})` : description,
       ledger_account_id: conn.defaultIncomeAccountRef,

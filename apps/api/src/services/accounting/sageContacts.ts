@@ -111,9 +111,9 @@ function contactBody(customer: AccountingCustomerPayload, reference: string | un
       ...(customer.taxId ? { tax_number: customer.taxId.slice(0, 255) } : {}),
       ...(toAddress(customer.billAddr) ? { main_address: toAddress(customer.billAddr) } : {}),
       ...(toAddress(customer.shipAddr) ? { delivery_address: toAddress(customer.shipAddr) } : {}),
-      ...(customer.billingEmail || customer.phone || customer.contactName ? {
+      ...(customer.billingEmail || customer.phone || customer.companyName ? {
         main_contact_person: {
-          ...(customer.contactName ? { name: customer.contactName.slice(0, 200) } : {}),
+          ...(customer.companyName ? { name: customer.companyName.slice(0, 200) } : {}),
           ...(customer.billingEmail ? { email: customer.billingEmail.slice(0, 100) } : {}),
           ...(customer.phone ? { telephone: customer.phone } : {}),
         },

@@ -21,11 +21,14 @@ it('validates provider-specific fee settings before freezing an operation',()=>{
   expect(feeEntrySettings({...conn,defaultExemptTaxCodeRef:'NONE'})).toEqual({incomeRef:'200',bankAccountRef:'bank',exemptTaxCodeRef:'NONE'});
   expect(()=>feeEntrySettings({...conn,provider:'quickbooks',feeIncomeItemRef:null})).toThrow('income');
   expect(()=>feeEntrySettings({...conn,provider:'quickbooks',defaultPaymentAccountRef:null})).toThrow('payment account');
+  expect(()=>feeEntrySettings({...conn,provider:'sage',defaultExemptTaxCodeRef:null})).toThrow('exempt');
+  expect(feeEntrySettings({...conn,provider:'sage',defaultExemptTaxCodeRef:'ZERO'})).toEqual({incomeRef:'200',bankAccountRef:'bank',exemptTaxCodeRef:'ZERO'});
 });
 it('requires repeated absence evidence after the conservative replay window',()=>{
   vi.useFakeTimers();try{
     vi.setSystemTime(new Date('2026-10-01T00:06:00Z'));
     expect(feeReplayWindowExpired('xero',e)).toBe(true);
+    expect(feeReplayWindowExpired('sage',e)).toBe(true);
     expect(feeReplayWindowExpired('quickbooks',e)).toBe(false);
     vi.setSystemTime(new Date('2026-10-02T00:00:00Z'));
     expect(feeReplayWindowExpired('quickbooks',e)).toBe(true);

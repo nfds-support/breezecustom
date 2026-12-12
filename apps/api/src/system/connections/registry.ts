@@ -386,6 +386,17 @@ export const CONNECTION_REGISTRY: readonly ConnectionEntry[] = [
       { name: 'XERO_DAILY_CALL_LIMIT', secret: false },
     ],
   }),
+  defineEntry({
+    id: 'sage',
+    group: 'billing',
+    label: 'Sage Accounting',
+    docsUrl: '/deploy/environment/#accounting-sage',
+    vars: [
+      { name: 'SAGE_CLIENT_ID', secret: false, required: true },
+      { name: 'SAGE_CLIENT_SECRET', required: true },
+      { name: 'SAGE_REDIRECT_URI', secret: false },
+    ],
+  }),
   // ── microsoft-365 ───────────────────────────────────────────────────────
   defineEntry({
     id: 'm365-identity-tools',

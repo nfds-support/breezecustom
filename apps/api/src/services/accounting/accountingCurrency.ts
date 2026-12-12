@@ -54,7 +54,7 @@ export function normalizeCurrencyCode(value: string | null | undefined): string 
 const normalizeCode = normalizeCurrencyCode;
 
 function providerLabel(provider: AccountingConnection['provider']): string {
-  return provider === 'xero' ? 'Xero' : 'QuickBooks';
+  return provider === 'xero' ? 'Xero' : provider === 'sage' ? 'Sage' : 'QuickBooks';
 }
 
 /**

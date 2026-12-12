@@ -24,12 +24,14 @@ describe('accountingProviders', () => {
   it('knows brand names and ids', () => {
     expect(ACCOUNTING_PROVIDER_NAMES.quickbooks).toBe('QuickBooks');
     expect(ACCOUNTING_PROVIDER_NAMES.xero).toBe('Xero');
+    expect(ACCOUNTING_PROVIDER_NAMES.sage).toBe('Sage');
     expect(isAccountingProviderId('xero')).toBe(true);
     expect(isAccountingProviderId('stripe')).toBe(false);
   });
   it('knows full product names, distinct from the brand name only for QuickBooks', () => {
     expect(ACCOUNTING_PROVIDER_PRODUCT_NAMES.quickbooks).toBe('QuickBooks Online');
     expect(ACCOUNTING_PROVIDER_PRODUCT_NAMES.xero).toBe('Xero');
+    expect(ACCOUNTING_PROVIDER_PRODUCT_NAMES.sage).toBe('Sage Accounting');
   });
 });
 

@@ -7,12 +7,12 @@ import { ActionError } from './runAction';
  * `ACCOUNTING_PROVIDER_IDS` in apps/api/src/services/accounting/types.ts — the
  * API's `/accounting/:provider/*` routes accept exactly these ids.
  */
-export const ACCOUNTING_PROVIDER_IDS = ['quickbooks', 'xero'] as const;
+export const ACCOUNTING_PROVIDER_IDS = ['quickbooks', 'xero', 'sage'] as const;
 export type AccountingProviderId = (typeof ACCOUNTING_PROVIDER_IDS)[number];
 export type AccountingCapability = 'connect' | 'mapping' | 'customerImport' | 'invoicePush' | 'paymentPull' | 'paymentPush';
 
 /** Brand names — never translated. */
-export const ACCOUNTING_PROVIDER_NAMES: Record<AccountingProviderId, string> = { quickbooks: 'QuickBooks', xero: 'Xero' };
+export const ACCOUNTING_PROVIDER_NAMES: Record<AccountingProviderId, string> = { quickbooks: 'QuickBooks', xero: 'Xero', sage: 'Sage' };
 
 /**
  * Full product names — never translated. Distinct from `ACCOUNTING_PROVIDER_NAMES`
@@ -22,7 +22,7 @@ export const ACCOUNTING_PROVIDER_NAMES: Record<AccountingProviderId, string> = {
  * so those two strings keep rendering "QuickBooks Online", not "QuickBooks"
  * (Xero W01 fix round 1, R10).
  */
-export const ACCOUNTING_PROVIDER_PRODUCT_NAMES: Record<AccountingProviderId, string> = { quickbooks: 'QuickBooks Online', xero: 'Xero' };
+export const ACCOUNTING_PROVIDER_PRODUCT_NAMES: Record<AccountingProviderId, string> = { quickbooks: 'QuickBooks Online', xero: 'Xero', sage: 'Sage Accounting' };
 
 export function isAccountingProviderId(v: string): v is AccountingProviderId {
   return (ACCOUNTING_PROVIDER_IDS as readonly string[]).includes(v);
@@ -35,6 +35,7 @@ export interface AccountingProviderUi { brandedConnect: boolean; confirmDisconne
 export const ACCOUNTING_PROVIDER_UI: Record<AccountingProviderId, AccountingProviderUi> = {
   quickbooks: { brandedConnect: false, confirmDisconnect: false },
   xero: { brandedConnect: true, confirmDisconnect: true },
+  sage: { brandedConnect: false, confirmDisconnect: true },
 };
 
 /** Status responses from an API older than Xero W02 carry no `capabilities`

@@ -38,7 +38,7 @@ export interface ReadinessTickets {
 }
 
 /* ---- W03 wire shapes (mirror apps/api/src/services/orgAccountReadinessIntegrations.ts) ---- */
-export type ConnectorSystem = 'quickbooks' | 'xero' | 'psa' | 'pax8' | 'huntress' | 'sentinelone' | 'edr';
+export type ConnectorSystem = 'quickbooks' | 'xero' | 'sage' | 'psa' | 'pax8' | 'huntress' | 'sentinelone' | 'edr';
 export type ConnectorState = 'connected' | 'reauth_required' | 'disconnected' | 'error' | 'disabled';
 export interface ReadinessConnector {
   system: ConnectorSystem;
@@ -421,6 +421,7 @@ export interface ConnectorRepair {
 export const SYSTEM_DISPLAY_NAMES: Record<Exclude<IntegrationSystem, 'psa' | 'dns_filter' | 'external'>, string> = {
   quickbooks: 'QuickBooks',
   xero: 'Xero',
+  sage: 'Sage',
   pax8: 'Pax8',
   m365: 'Microsoft 365',
   huntress: 'Huntress',
@@ -442,6 +443,7 @@ export const PSA_PROVIDER_NAMES: Record<string, string> = {
 export const CONNECTOR_SETTINGS_HREF: Record<ConnectorSystem, string> = {
   quickbooks: '/integrations#quickbooks',
   xero: '/integrations#xero',
+  sage: '/integrations#sage',
   psa: '/integrations/psa',
   pax8: '/integrations#pax8',
   huntress: '/integrations#huntress',
@@ -450,7 +452,7 @@ export const CONNECTOR_SETTINGS_HREF: Record<ConnectorSystem, string> = {
 };
 
 /** Connectors that imply a per-org mapping (a dashed "not linked" is meaningful). M365 / DNS / external have no partner connector. */
-export const NOT_LINKED_CONNECTOR_SYSTEMS: readonly ConnectorSystem[] = ['quickbooks', 'xero', 'psa', 'pax8', 'huntress', 'sentinelone', 'edr'];
+export const NOT_LINKED_CONNECTOR_SYSTEMS: readonly ConnectorSystem[] = ['quickbooks', 'xero', 'sage', 'psa', 'pax8', 'huntress', 'sentinelone', 'edr'];
 
 export function deriveIntegrationBadges(
   readiness: ReadinessOrg | undefined,

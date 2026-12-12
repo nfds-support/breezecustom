@@ -153,8 +153,8 @@ export interface SourceResult {
 
 const EMPTY: SourceResult = { connectors: [], rows: [] };
 
-function accountingSystem(provider: string): 'quickbooks' | 'xero' {
-  return provider === 'xero' ? 'xero' : 'quickbooks';
+function accountingSystem(provider: string): 'quickbooks' | 'xero' | 'sage' {
+  return provider === 'xero' ? 'xero' : provider === 'sage' ? 'sage' : 'quickbooks';
 }
 
 /**
@@ -169,7 +169,7 @@ function accountingSystem(provider: string): 'quickbooks' | 'xero' {
  * accounting:read would see the identity badge as a substitute leak of a
  * fact the grant was meant to withhold.
  */
-const ACCOUNTING_EXTERNAL_LINK_SYSTEMS = new Set(['quickbooks', 'xero']);
+const ACCOUNTING_EXTERNAL_LINK_SYSTEMS = new Set(['quickbooks', 'xero', 'sage']);
 
 /**
  * QuickBooks / Xero. Gated on accounting:read (spec: "accounting additionally

@@ -294,6 +294,9 @@ x-api-env: &api-env
   XERO_REDIRECT_URI: ${XERO_REDIRECT_URI:-}
   XERO_WEBHOOK_KEY: ${XERO_WEBHOOK_KEY:-}
   XERO_DAILY_CALL_LIMIT: ${XERO_DAILY_CALL_LIMIT:-}
+  SAGE_CLIENT_ID: ${SAGE_CLIENT_ID:-}
+  SAGE_CLIENT_SECRET: ${SAGE_CLIENT_SECRET:-}
+  SAGE_REDIRECT_URI: ${SAGE_REDIRECT_URI:-}
   # Optional customer Graph-read onboarding. The executor is intentionally
   # not part of this generic Compose stack: deploy it separately with a
   # workload identity, private ingress, and controlled HTTPS egress.

@@ -420,7 +420,7 @@ export function registerAccountingSyncTools(aiTools: Map<string, AiTool>): void 
       const action = input.action as Action;
       if (!ACCOUNTING_SYNC_ACTIONS.includes(action)) return jsonError(`Unknown action: ${String(action)}`);
       const provider = input.provider as AccountingProviderId;
-      if (!ACCOUNTING_PROVIDERS.includes(provider)) return jsonError('provider must be quickbooks or xero', 'VALIDATION_ERROR');
+      if (!ACCOUNTING_PROVIDERS.includes(provider)) return jsonError('provider must be quickbooks, xero, or sage', 'VALIDATION_ERROR');
       const partner = partnerOrRefusal(auth);
       if ('refusal' in partner) return partner.refusal;
       // The realm is partner-wide (every org's customers and invoices): a site- or device-restricted session never

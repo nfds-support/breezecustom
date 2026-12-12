@@ -36,7 +36,8 @@ describe('providerRegistry', () => {
     expect(providerSupports('quickbooks', 'invoicePush')).toBe(true);
     expect(accountingProviderDisplayName('xero')).toBe('Xero');
     expect(accountingProviderDisplayName('quickbooks')).toBe('QuickBooks');
-    expect(listRegisteredAccountingProviders().map((p) => p.provider).sort()).toEqual(['quickbooks', 'xero']);
+    expect(listRegisteredAccountingProviders().map((p) => p.provider).sort()).toEqual(['quickbooks', 'sage', 'xero']);
+    expect(getAccountingProvider('sage').displayName).toBe('Sage');
   });
 
   it('an id with no registered implementation supports nothing, is not found, and keeps its brand name via the fallback table (review R)', async () => {
@@ -54,7 +55,7 @@ describe('providerRegistry', () => {
       }
       expect(accountingProviderDisplayName('xero')).toBe('Xero'); // FALLBACK_DISPLAY_NAMES
       expect(accountingProviderDisplayName('bogus' as never)).toBe('bogus'); // neither registered nor in the table
-      expect(listRegisteredAccountingProviders().map((p) => p.provider)).toEqual(['quickbooks']);
+      expect(listRegisteredAccountingProviders().map((p) => p.provider)).toEqual(['quickbooks', 'sage']);
     } finally {
       vi.doUnmock('./xeroProvider');
       vi.resetModules();

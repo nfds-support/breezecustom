@@ -1152,6 +1152,11 @@ const envObjectSchema = z
     XERO_WEBHOOK_KEY: z.string().optional(),
     XERO_DAILY_CALL_LIMIT: z.string().optional(),
 
+    // Sage Accounting. Optional at boot; connect validates the OAuth trio lazily.
+    SAGE_CLIENT_ID: z.string().optional(),
+    SAGE_CLIENT_SECRET: z.string().optional(),
+    SAGE_REDIRECT_URI: z.string().optional(),
+
     // Customer portal "Sign in with Microsoft" (portal registration W4). The
     // portal's own Entra app; off unless BOTH the id and the secret are set.
     // Parsed at call time by config/portalEntra.ts; validated at boot below so

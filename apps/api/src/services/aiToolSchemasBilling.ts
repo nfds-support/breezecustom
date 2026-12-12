@@ -37,7 +37,7 @@ export const ACCOUNTING_SYNC_ACTIONS = [
   'link_mapping', 'unlink_mapping', 'sync_mapping', 'push', 'push_bulk',
 ] as const;
 /** The tool's own provider list (ACCOUNTING_PROVIDER_IDS in services/accounting/types.ts; parity-pinned in tests). */
-export const ACCOUNTING_PROVIDERS = ['quickbooks', 'xero'] as const;
+export const ACCOUNTING_PROVIDERS = ['quickbooks', 'xero', 'sage'] as const;
 /** push_bulk pushes synchronously at release (QB5), so it is far below REST's 100. */
 export const ACCOUNTING_PUSH_BULK_MAX = 10;
 

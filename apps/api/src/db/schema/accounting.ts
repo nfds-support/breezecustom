@@ -19,7 +19,7 @@ import { users } from './users';
 export const accountingConnections = pgTable('accounting_connections', {
   id: uuid('id').primaryKey().defaultRandom(),
   partnerId: uuid('partner_id').notNull().references(() => partners.id),
-  provider: varchar('provider', { length: 20 }).notNull(), // 'quickbooks' | 'xero'
+  provider: varchar('provider', { length: 20 }).notNull(), // 'quickbooks' | 'xero' | 'sage'
   realmIdEncrypted: text('realm_id_encrypted'),
   accessTokenEncrypted: text('access_token_encrypted'),
   refreshTokenEncrypted: text('refresh_token_encrypted'),

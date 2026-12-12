@@ -259,6 +259,8 @@ const REVIEWED_PUBLIC_VARS: readonly string[] = [
   'XERO_CLIENT_ID',
   'XERO_DAILY_CALL_LIMIT',
   'XERO_REDIRECT_URI',
+  'SAGE_CLIENT_ID',
+  'SAGE_REDIRECT_URI',
 ];
 
 describe('reviewed secret:false vars', () => {

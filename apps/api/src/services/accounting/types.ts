@@ -1,7 +1,7 @@
 import type { PaymentMethod } from '@breeze/shared';
 import type { AccountingConnection, AccountingEnvironment } from './accountingConnectionService';
 
-export const ACCOUNTING_PROVIDER_IDS = ['quickbooks', 'xero'] as const;
+export const ACCOUNTING_PROVIDER_IDS = ['quickbooks', 'xero', 'sage'] as const;
 export type AccountingProviderId = typeof ACCOUNTING_PROVIDER_IDS[number];
 
 /**
@@ -596,6 +596,7 @@ export interface AccountingProvider {
 export const INVOICE_REMOTE_DELETED_MARKER_BY_PROVIDER = {
   quickbooks: 'Deleted in QuickBooks',
   xero: 'Deleted in Xero',
+  sage: 'Deleted in Sage',
 } as const satisfies Record<AccountingProviderId, string>;
 
 /** Every provider's remote-deleted sentinel — the set every reader matches against. */

@@ -4,7 +4,7 @@
  * connection health sources (services/connectionHealth/sources/*), so the board
  * badge and the health incident read one truth. No database access here.
  */
-export type ConnectorSystem = 'quickbooks' | 'xero' | 'psa' | 'pax8' | 'huntress' | 'sentinelone' | 'edr';
+export type ConnectorSystem = 'quickbooks' | 'xero' | 'sage' | 'psa' | 'pax8' | 'huntress' | 'sentinelone' | 'edr';
 export type ConnectorState = 'connected' | 'reauth_required' | 'disconnected' | 'error' | 'disabled';
 export interface Connector {
   system: ConnectorSystem;

@@ -667,6 +667,15 @@ export function xeroWebhookKey(): string {
 // process path that reads config without ever running validateConfig() (a
 // script, a job, an unrelated test suite importing this module directly).
 export const XERO_DEFAULT_DAILY_CALL_LIMIT = 1000;
+// Sage Accounting. Read at call time. Unset keeps the Sage card dark.
+export function sageOAuthConfig(): { clientId: string; clientSecret: string; redirectUri: string } {
+  return {
+    clientId: process.env.SAGE_CLIENT_ID?.trim() ?? '',
+    clientSecret: process.env.SAGE_CLIENT_SECRET?.trim() ?? '',
+    redirectUri: process.env.SAGE_REDIRECT_URI?.trim() ?? '',
+  };
+}
+
 export function xeroDailyCallLimit(): number {
   const raw = process.env.XERO_DAILY_CALL_LIMIT?.trim();
   if (!raw || !/^\d+$/.test(raw)) return XERO_DEFAULT_DAILY_CALL_LIMIT;

@@ -20,10 +20,10 @@ import { defineRowSource, staleArm, toHealthObservation } from './observeRows';
 // error prefix are literals so this module stays free of provider imports;
 // accounting.test.ts ties each one to the registry or the service.
 
-const FIX_HREFS = { quickbooks: '/integrations#quickbooks', xero: '/integrations#xero' } as const;
+const FIX_HREFS = { quickbooks: '/integrations#quickbooks', xero: '/integrations#xero', sage: '/integrations#sage' } as const;
 
 /** Providers the reconcile sweep runs for (providerSupports(p, 'paymentPull')). */
-export const RECONCILED_PROVIDERS: readonly AccountingProviderId[] = ['quickbooks', 'xero'];
+export const RECONCILED_PROVIDERS: readonly AccountingProviderId[] = ['quickbooks', 'xero', 'sage'];
 /**
  * Providers with a daily call budget (limits.rate.dailyPerConnection). The
  * sweep defers them while under 20% of that budget, and every response that
@@ -62,7 +62,7 @@ export type AccountingRow = {
 };
 
 export function accountingObservation(row: AccountingRow, now: Date): HealthObservation {
-  const xero = row.provider === 'xero';
+  const provider = row.provider === 'xero' || row.provider === 'sage' ? row.provider : 'quickbooks';
   const verdict = accountingHealth(row);
   // A stale connection shows only its current reconcile-run error (counts
   // only, never a provider body); any other text on the row predates the stall.
@@ -76,9 +76,9 @@ export function accountingObservation(row: AccountingRow, now: Date): HealthObse
     sourceId: row.id,
     partnerId: row.partnerId,
     orgId: null,
-    displayName: xero ? 'Xero' : 'QuickBooks',
+    displayName: provider === 'xero' ? 'Xero' : provider === 'sage' ? 'Sage' : 'QuickBooks',
     rawDetail: staleBreak ? reconcileError : row.lastError,
-    fixHref: xero ? FIX_HREFS.xero : FIX_HREFS.quickbooks,
+    fixHref: FIX_HREFS[provider],
     viewPermission: PERMISSIONS.ACCOUNTING_READ,
     repairPermission: PERMISSIONS.BILLING_MANAGE,
   });
@@ -88,7 +88,7 @@ export const accountingSource = defineRowSource<AccountingRow>({
   kind: 'accounting',
   intervalMinutes: 15,
   tables: ['accounting_connections'],
-  fixHrefs: [FIX_HREFS.quickbooks, FIX_HREFS.xero],
+  fixHrefs: [FIX_HREFS.quickbooks, FIX_HREFS.xero, FIX_HREFS.sage],
   select: (where, now) => db
     .select({
       id: t.id,

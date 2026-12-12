@@ -1,4 +1,5 @@
 import { quickbooksProvider } from './quickbooksProvider';
+import { sageProvider } from './sageProvider';
 import { xeroProvider } from './xeroProvider';
 import type { AccountingCapability, AccountingProvider, AccountingProviderId } from './types';
 
@@ -6,6 +7,7 @@ const providers: Partial<Record<AccountingProviderId, AccountingProvider>> = {
   quickbooks: quickbooksProvider,
   // Xero W02: connect only. W03–W05 flip capabilities as they land.
   xero: xeroProvider,
+  sage: sageProvider,
 };
 
 /**
@@ -17,6 +19,7 @@ const providers: Partial<Record<AccountingProviderId, AccountingProvider>> = {
 const FALLBACK_DISPLAY_NAMES: Record<AccountingProviderId, string> = {
   quickbooks: 'QuickBooks',
   xero: 'Xero',
+  sage: 'Sage',
 };
 
 /**

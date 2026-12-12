@@ -17,7 +17,8 @@ type Props = {
 
 export default function AccountingFeeSettings({ provider, itemRef, accountRef, disabled, onSaved }: Props) {
   const { t } = useTranslation('integrations');
-  const current = provider === 'xero' ? accountRef : itemRef;
+  const accountPath = provider === 'xero' || provider === 'sage';
+  const current = accountPath ? accountRef : itemRef;
   const [draft, setDraft] = useState(current ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
@@ -37,7 +38,7 @@ export default function AccountingFeeSettings({ provider, itemRef, accountRef, d
         request: () => fetchWithAuth(accountingPath(provider, '/settings'), {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(provider === 'xero' ? { feeIncomeAccountRef: ref } : { feeIncomeItemRef: ref }),
+          body: JSON.stringify(accountPath ? { feeIncomeAccountRef: ref } : { feeIncomeItemRef: ref }),
         }),
         errorFallback: t('accountingFees.failed'),
         successMessage: t('accountingFees.saved'),

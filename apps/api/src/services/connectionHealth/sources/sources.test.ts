@@ -39,7 +39,7 @@ describe('W2 source registrations', () => {
     [unifiSource, 'unifi', 30, ['unifi_integrations'], ['/integrations#unifi']],
     [backupProviderSource, 'backup_provider', 15, ['backup_provider_connections'], ['/integrations#backup']],
     [edrSource, 'edr', 15, ['edr_connections'], ['/integrations#edr']],
-    [accountingSource, 'accounting', 15, ['accounting_connections'], ['/integrations#quickbooks', '/integrations#xero']],
+    [accountingSource, 'accounting', 15, ['accounting_connections'], ['/integrations#quickbooks', '/integrations#xero', '/integrations#sage']],
     [dnsFilterSource, 'dns_filter', 15, ['dns_filter_integrations'], ['/dns-security']],
     [m365ConnectionSource, 'm365_connection', 15, ['m365_connections'], ['/integrations#m365']],
     [m365SyncSource, 'm365_sync', 60, ['m365_sync_state'], ['/integrations#m365']],
@@ -125,7 +125,7 @@ describe('sync staleness (W4)', () => {
   });
   it('accounting: only reconciled, connected connections with a payment switch on; daily-budget providers get 72 hours', () => {
     const text = sqlOf(accountingSource.brokenQuery(NOW)).sql;
-    expect(text).toContain(`"accounting_connections"."provider" IN ('quickbooks', 'xero')`);
+    expect(text).toContain(`"accounting_connections"."provider" IN ('quickbooks', 'xero', 'sage')`);
     expect(text).toContain('("accounting_connections"."pull_payments" OR "accounting_connections"."push_payments")');
     expect(text).toContain(`make_interval(mins => CASE WHEN "accounting_connections"."provider" IN ('xero') THEN 4320 ELSE 60 END)`);
     expect(text).toContain('COALESCE("accounting_connections"."last_reconcile_at", "accounting_connections"."created_at")');

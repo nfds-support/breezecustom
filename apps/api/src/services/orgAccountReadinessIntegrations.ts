@@ -100,14 +100,15 @@ export function accountingConnectionJoin(partnerId: string): SQL {
 const SYSTEM_ORDER: Record<IntegrationSystem, number> = {
   quickbooks: 0,
   xero: 1,
-  psa: 2,
-  pax8: 3,
-  m365: 4,
-  dns_filter: 5,
-  huntress: 6,
-  sentinelone: 7,
-  edr: 8,
-  external: 9,
+  sage: 2,
+  psa: 3,
+  pax8: 4,
+  m365: 5,
+  dns_filter: 6,
+  huntress: 7,
+  sentinelone: 8,
+  edr: 9,
+  external: 10,
 };
 
 export interface OrgIntegrationRow {
@@ -153,8 +154,8 @@ export interface SourceResult {
 
 const EMPTY: SourceResult = { connectors: [], rows: [] };
 
-function accountingSystem(provider: string): 'quickbooks' | 'xero' {
-  return provider === 'xero' ? 'xero' : 'quickbooks';
+function accountingSystem(provider: string): 'quickbooks' | 'xero' | 'sage' {
+  return provider === 'xero' ? 'xero' : provider === 'sage' ? 'sage' : 'quickbooks';
 }
 
 /**
@@ -169,7 +170,7 @@ function accountingSystem(provider: string): 'quickbooks' | 'xero' {
  * accounting:read would see the identity badge as a substitute leak of a
  * fact the grant was meant to withhold.
  */
-const ACCOUNTING_EXTERNAL_LINK_SYSTEMS = new Set(['quickbooks', 'xero']);
+const ACCOUNTING_EXTERNAL_LINK_SYSTEMS = new Set(['quickbooks', 'xero', 'sage']);
 
 /**
  * QuickBooks / Xero. Gated on accounting:read (spec: "accounting additionally

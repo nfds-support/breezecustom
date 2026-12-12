@@ -11,10 +11,11 @@ export function feeEntryError(provider:AccountingProviderId,message:string,kind:
   return new AccountingProviderError({provider,kind,operation:'fee entry',message});
 }
 export function feeEntrySettings(conn:AccountingConnection):Pick<AccountingFeeEntryPayload,'incomeRef'|'bankAccountRef'|'exemptTaxCodeRef'>{
-  const incomeRef=conn.provider==='xero'?conn.feeIncomeAccountRef:conn.feeIncomeItemRef;
+  const accountPath=conn.provider==='xero'||conn.provider==='sage';
+  const incomeRef=accountPath?conn.feeIncomeAccountRef:conn.feeIncomeItemRef;
   if(!incomeRef)throw feeEntryError(conn.provider,'Choose a processing fee income mapping in Integrations');
   if(!conn.defaultPaymentAccountRef)throw feeEntryError(conn.provider,'Choose a processing fee payment account in Integrations');
-  if(conn.provider==='xero'&&!conn.defaultExemptTaxCodeRef)throw feeEntryError(conn.provider,'Choose a processing fee exempt tax code in Integrations');
+  if(accountPath&&!conn.defaultExemptTaxCodeRef)throw feeEntryError(conn.provider,'Choose a processing fee exempt tax code in Integrations');
   return {incomeRef,bankAccountRef:conn.defaultPaymentAccountRef,exemptTaxCodeRef:conn.defaultExemptTaxCodeRef};
 }
 export function validateFeeEntry(provider:AccountingProviderId,e:AccountingFeeEntryPayload):void{
@@ -27,7 +28,7 @@ export function validateFeeEntry(provider:AccountingProviderId,e:AccountingFeeEn
  * Absence then permits a new create with the same durable operation identity. */
 export function feeReplayWindowExpired(provider:AccountingProviderId,e:AccountingFeeEntryPayload):boolean{
   if(!e.firstSubmittedAt)return false;
-  const age=Date.now()-Date.parse(e.firstSubmittedAt),limit=provider==='xero'?5*60*1000:23*60*60*1000;
+  const age=Date.now()-Date.parse(e.firstSubmittedAt),limit=provider==='xero'||provider==='sage'?5*60*1000:23*60*60*1000;
   return age<0||age>=limit;
 }
 export async function findFeeEntry(provider:AccountingProviderId,e:AccountingFeeEntryPayload,

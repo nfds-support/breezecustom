@@ -1502,6 +1502,16 @@ See [Google sign-in for the Customer Portal](/features/portal-google-sign-in/) f
   Xero has no sandbox: connections are always "production", and testing uses Xero's Demo Company. Breeze connects to exactly one Xero organisation per partner. Disconnecting removes only Breeze's own connection in Xero — it never revokes the rest of your Xero app authorisations.
 </Aside>
 
+## Accounting (Sage)
+
+| Variable | Default | Description |
+|---|---|---|
+| `SAGE_CLIENT_ID` | — | Client ID of your Sage Accounting app. The Sage card appears only when this, the secret, and the redirect URI are set. |
+| `SAGE_CLIENT_SECRET` | — | That app's client secret |
+| `SAGE_REDIRECT_URI` | — | OAuth callback registered on the app, e.g. `https://your-domain/api/v1/accounting/sage/callback` |
+
+Sage Accounting uses one API host for trial and live businesses. The OAuth callback does not return a numeric business id, so Breeze asks which Sage business to connect. Sage's public API docs do not describe webhooks; payments recorded in Sage reach Breeze on the 15-minute reconcile sweep. There is no plan entitlement for accounting.
+
 ## Vulnerability Management
 
 | Variable | Default | Description |

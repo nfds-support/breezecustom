@@ -5375,7 +5375,7 @@ export function buildApprovalDescription(
     }
 
     case 'manage_accounting_sync': {
-      const provider = input.provider === 'xero' ? 'Xero' : input.provider === 'quickbooks' ? 'QuickBooks' : 'the accounting provider';
+      const provider = input.provider === 'xero' ? 'Xero' : input.provider === 'sage' ? 'Sage' : input.provider === 'quickbooks' ? 'QuickBooks' : 'the accounting provider';
       const entity = input.entityType === 'catalog_item' ? 'item' : 'customer';
       if (action === 'push' && typeof input.invoiceId === 'string') {
         parts.push(`Push invoice ${input.invoiceId.slice(0, 8)}... into ${provider} (and its customer / items if not yet synced) — it stays in the books`);

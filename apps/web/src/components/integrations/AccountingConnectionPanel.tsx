@@ -117,7 +117,7 @@ interface Props {
 }
 
 /** Monogram for the panel header badge — a brand mark, never translated. */
-const PROVIDER_MONOGRAMS: Record<AccountingProviderId, string> = { quickbooks: "QB", xero: "X" };
+const PROVIDER_MONOGRAMS: Record<AccountingProviderId, string> = { quickbooks: "QB", xero: "X", sage: "S" };
 
 export default function AccountingConnectionPanel({ provider, onConnectionChanged }: Props) {
   const { t, i18n } = useTranslation("integrations");

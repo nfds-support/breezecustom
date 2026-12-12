@@ -35,6 +35,7 @@ export type InstallBoundaryClass =
  */
 export const FK_LESS_DEVICE_REFERENCES: ReadonlyArray<{ table: string; column: string }> = [
   { table: 'ai_agent_fix_watches', column: 'device_id' },
+  { table: 'solutions_maintenance_plans', column: 'device_id' },
   { table: 'ai_unattended_exposure', column: 'device_id' },
   { table: 'automation_runs', column: 'target_device_ids' },
   { table: 'backup_snapshot_origins', column: 'origin_device_id' },
@@ -89,6 +90,8 @@ export const NOT_A_BREEZE_DEVICE_REFERENCE: ReadonlyArray<{ table: string; colum
  * migrated. The contract test does not report them as stale when absent.
  */
 export const EXTENSION_TABLES: ReadonlySet<string> = new Set([
+  'solutions_devices',
+  'solutions_maintenance_plans',
   'workspace_crawl_runs',
   'workspace_file_activity',
   'workspace_file_index',
@@ -291,6 +294,10 @@ export const INSTALL_BOUNDARY_CLASSIFICATION: Readonly<Record<string, InstallBou
   topology_telemetry_arms: handled('work_in_flight', 'arms using it as collector are blocked'),
   tunnel_sessions: handled('sessions', 'live tunnels are disconnected'),
   unifi_collectors: configuration('UniFi controller collector; the API key is the controller’s'),
+  // ee/solutions and ee/workspace (EXTENSION_TABLES). A solution host link and
+  // a plan's optional device pin stay with the same device across a reinstall.
+  solutions_devices: configuration('solution host link; the device delete cascade removes the link'),
+  solutions_maintenance_plans: configuration('optional maintenance-plan device pin'),
   // ee/workspace (EXTENSION_TABLES)
   workspace_crawl_runs: history('crawl runs; a stale running crawl is abandoned by its own sweep'),
   workspace_file_activity: history('file activity'),

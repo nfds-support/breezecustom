@@ -20,7 +20,7 @@ import {
 } from './portalFlags';
 
 describe('PORTAL_VISIBILITY_FLAG_KEYS', () => {
-  it('lists exactly the fourteen visibility flags', () => {
+  it('lists exactly the visibility flags', () => {
     expect(PORTAL_VISIBILITY_FLAG_KEYS).toEqual([
       'enableDashboard',
       'enableSecurity',
@@ -29,6 +29,7 @@ describe('PORTAL_VISIBILITY_FLAG_KEYS', () => {
       'enableSupportUsage',
       'enableService',
       'enableDocuments',
+      'enableSolutions',
       'enableLifecycle',
       'enableHardwareHealth',
       'enableHardwareInventory',
@@ -100,6 +101,7 @@ describe('onPortalFlagsChanged', () => {
     enableSupportUsage: false,
     enableService: false,
     enableDocuments: false,
+    enableSolutions: false,
     enableLifecycle: false,
     enableHardwareHealth: false,
     enableHardwareInventory: false,

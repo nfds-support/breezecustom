@@ -317,9 +317,9 @@ func TestRegisterSessionBackend_NilPanics(t *testing.T) {
 	RegisterSessionBackend(nil)
 }
 
-func TestWaylandBackendNotCompiledInW3(t *testing.T) {
-	if WaylandBackendCompiled {
-		t.Fatal("WaylandBackendCompiled must stay false until the Wayland backend ships with it")
+func TestWaylandBackendCompiled(t *testing.T) {
+	if !WaylandBackendCompiled {
+		t.Fatal("WaylandBackendCompiled must be true now that the Wayland backend ships")
 	}
 }
 
@@ -332,7 +332,8 @@ func TestRootAgentNeverRegistersBackend(t *testing.T) {
 	allowed := map[string]bool{
 		// The Linux desktop helper process (W4 registers the Wayland
 		// backend here, before the helper connects).
-		filepath.Join("internal", "agentapp", "linux_desktop_helper.go"): true,
+		filepath.Join("internal", "agentapp", "linux_desktop_helper.go"):        true,
+		filepath.Join("internal", "agentapp", "linux_wayland_backend_linux.go"): true,
 	}
 	var callers []string
 	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {

@@ -31,6 +31,7 @@ func runLinuxDesktopHelper() {
 		}
 		os.Exit(2)
 	}
+	registerLinuxWaylandBackend()
 	runHelperProcessWith("desktop helper", desktopHelperRole(), desktopContext, ipc.HelperBinaryDesktopHelper, &env)
 }
 

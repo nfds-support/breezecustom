@@ -1856,6 +1856,17 @@ func detectDisplayEnv() string {
 // process registers one. A variable so tests can stand in for it.
 var linuxSessionBackendRegistered = desktop.SessionBackendRegistered
 
+// linuxSessionBackendCanCapture is true only when a backend is registered and
+// its unprivileged probe succeeds. Tests replace it.
+var linuxSessionBackendCanCapture = func() bool {
+	if !linuxSessionBackendRegistered() {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	return desktop.ProbeRegisteredBackend(ctx) == nil
+}
+
 func detectCapabilities(binaryKind, desktopContext string) ipc.Capabilities {
 	return detectCapabilitiesForOS(runtime.GOOS, binaryKind, desktopContext, detectDisplayEnv())
 }
@@ -1877,10 +1888,12 @@ func detectCapabilitiesForOS(goos, binaryKind, desktopContext, display string) i
 		caps.CanNotify = false
 		caps.CanTray = false
 		caps.CanClipboard = false
-		if goos == "linux" && !linuxSessionBackendRegistered() {
+		if goos == "linux" {
 			// The Linux desktop helper captures only through a registered
-			// session backend; without one it must not offer capture.
-			caps.CanCapture = false
+			// session backend. Probe is the portal and PipeWire check; it
+			// shows no consent dialog. A failed probe keeps CanCapture false
+			// so the device stays refused.
+			caps.CanCapture = hasDisplay && linuxSessionBackendCanCapture()
 		}
 		if goos == "darwin" {
 			// A permission check: it never captures (#8390) and never calls

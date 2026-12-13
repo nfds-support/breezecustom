@@ -229,6 +229,7 @@ func buildSystemdRunArgv(spec LinuxDesktopSpawnSpec, unit string) []string {
 		"--property=NoNewPrivileges=yes",
 		"--setenv=XDG_RUNTIME_DIR=" + spec.RuntimeDir,
 		"--setenv=WAYLAND_DISPLAY=" + spec.WaylandDisplay,
+		"--setenv=DBUS_SESSION_BUS_ADDRESS=unix:path=" + spec.RuntimeDir + "/bus",
 		"--setenv=XDG_SESSION_ID=" + b.LogindSessionID,
 		"--setenv=XDG_SESSION_TYPE=wayland",
 		"--setenv=BREEZE_LOGIND_SESSION=" + b.LogindSessionID,

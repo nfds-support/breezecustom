@@ -122,14 +122,14 @@ The `list_sessions` command returns available user sessions by merging the WTS s
 
 ### macOS and Linux Headless Support
 
-<BetaNote feature="remote_desktop_linux" detail="Linux remote desktop needs an X11 session." />
+<BetaNote feature="remote_desktop_linux" detail="Linux remote desktop supports X11 sessions and Wayland sessions that grant screen capture and input." />
 
 The same session broker architecture extends to macOS and Linux. When the agent runs as a LaunchDaemon (macOS) or systemd service (Linux), it has no display access. The agent detects this via the `IsHeadless` flag (checked by `hasConsole()` on Unix).
 
 In headless mode, all desktop and screenshot commands are routed through IPC to the Breeze Assist process running in the user's desktop session, rather than attempting direct screen capture which would silently fail. The Helper handles screen capture using platform-native APIs (Core Graphics on macOS, X11 on Linux).
 
-<Aside type="caution" title="Wayland sessions are not supported yet">
-  Remote desktop and screenshots on Linux require an X11 session. Wayland-only sessions -- the default GNOME and KDE sessions on current Ubuntu and Fedora releases, and wlroots compositors such as Hyprland and Sway -- cannot be captured. When the device has no X11 display at all, the device page reports **Wayland Unsupported** and the **Connect Desktop** button is disabled. On compositors that run XWayland for legacy apps, the agent may attach to that XWayland display instead, so a session can connect but shows only X11 application windows rather than the desktop. Terminal, scripts, and monitoring are unaffected either way. Where the login screen offers an X11 session, selecting it restores remote desktop. See [Supported Linux Distributions](/agents/installation/#supported-linux-distributions).
+<Aside type="caution" title="Wayland sessions">
+  A Wayland session is captured by a per-session helper using the desktop portal. The first connection can show a screen-share prompt on the Linux machine. Accepting it lets the technician view and control that desktop. If the portal is missing, PipeWire cannot be loaded, the user cancels the prompt, or keyboard and pointer are not granted, Connect Desktop fails with that reason and the session is not treated as controllable. Screenshots and the browser-less JPEG fallback still use the X11 path. On compositors that also run XWayland, an X11 attach still shows only X11 application windows; the Wayland helper is the path that shows the Wayland desktop. Set `desktop_wayland_helper: false` in the agent config to keep the previous **Wayland Unsupported** refusal. See [Supported Linux Distributions](/agents/installation/#supported-linux-distributions).
 </Aside>
 
 <Aside>

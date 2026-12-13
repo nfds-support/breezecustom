@@ -721,7 +721,7 @@ Assist enforces a rate limit of 30 messages per 60 seconds per device. Wait for 
 The organization's AI budget may be exhausted or the budget service is temporarily unavailable. Contact your IT administrator to check the org AI budget in **Settings > AI Configuration**.
 
 **Screenshot capture fails.**
-Screen capture requires display access. On Windows, DXGI requires Assist to be running in the user's desktop session (not Session 0). On Linux, Assist needs access to an X11 display; Wayland-only sessions cannot be captured yet -- the device page shows **Wayland Unsupported**, or, where XWayland is running, capture attaches to it and shows only X11 application windows (see [Supported Linux Distributions](/agents/installation/#supported-linux-distributions)). Check that `CanCapture` is `true` in the capabilities message logged at startup.
+Screen capture requires display access. On Windows, DXGI requires Assist to be running in the user's desktop session (not Session 0). On Linux, Assist screenshots still need an X11 display. Wayland remote desktop is a separate per-session helper; if that helper cannot capture, the start is refused rather than showing a partial X11 picture (see [Supported Linux Distributions](/agents/installation/#supported-linux-distributions)). Check that `CanCapture` is `true` in the capabilities message logged at startup.
 
 **Computer control actions have no effect.**
 Input injection requires Assist to have appropriate permissions. On Windows, Assist runs with a SYSTEM token that can `OpenInputDesktop(GENERIC_ALL)` for UAC and lock screen access. On Linux, `XTest` extension must be available. On macOS, Assist needs Accessibility permissions in System Preferences > Privacy & Security > Accessibility.

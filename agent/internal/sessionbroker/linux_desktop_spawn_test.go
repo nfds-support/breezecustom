@@ -30,6 +30,7 @@ func TestBuildSystemdRunArgv_Exact(t *testing.T) {
 		"--property=NoNewPrivileges=yes",
 		"--setenv=XDG_RUNTIME_DIR=/run/user/1000",
 		"--setenv=WAYLAND_DISPLAY=wayland-0",
+		"--setenv=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus",
 		"--setenv=XDG_SESSION_ID=3",
 		"--setenv=XDG_SESSION_TYPE=wayland",
 		"--setenv=BREEZE_LOGIND_SESSION=3",

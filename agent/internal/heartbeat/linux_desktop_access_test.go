@@ -83,20 +83,30 @@ func TestLinuxWaylandHelperCanCapture(t *testing.T) {
 			t.Fatal("a helper root does not let capture must not count")
 		}
 	})
-	t.Run("helper bound to another session", func(t *testing.T) {
+	t.Run("helper bound to another session does not block the active seat", func(t *testing.T) {
 		r := newLinuxRouteHarness(t, true, seatSession("4", "wayland"), true)
 		r.helpers.bound["9"] = linuxDesktopTestSession(t, "9", capable, []string{"desktop"})
-		if r.h.linuxWaylandHelperCanCapture() {
-			t.Fatal("a helper for an inactive session must not count")
-		}
-	})
-	t.Run("no helper is never spawned for the probe", func(t *testing.T) {
-		r := newLinuxRouteHarness(t, true, seatSession("4", "wayland"), true)
-		if r.h.linuxWaylandHelperCanCapture() {
-			t.Fatal("no helper must report no Wayland capture")
+		if !r.h.linuxWaylandHelperCanCapture() {
+			t.Fatal("the active Wayland seat is offered even when another session's helper is bound")
 		}
 		if got := r.helpers.ensureCalls(); len(got) != 0 {
 			t.Fatalf("the access probe must never spawn a helper, Ensure calls = %v", got)
+		}
+	})
+	t.Run("eligible Wayland seat is offered before a helper exists", func(t *testing.T) {
+		r := newLinuxRouteHarness(t, true, seatSession("4", "wayland"), true)
+		if !r.h.linuxWaylandHelperCanCapture() {
+			t.Fatal("an eligible Wayland seat must be offered so Connect Desktop can start the helper")
+		}
+		if got := r.helpers.ensureCalls(); len(got) != 0 {
+			t.Fatalf("the access probe must never spawn a helper, Ensure calls = %v", got)
+		}
+	})
+	t.Run("helper that already failed its probe stays refused", func(t *testing.T) {
+		r := newLinuxRouteHarness(t, true, seatSession("4", "wayland"), true)
+		r.helpers.bound["4"] = linuxDesktopTestSession(t, "4", &ipc.Capabilities{CanCapture: false}, []string{"desktop"})
+		if r.h.linuxWaylandHelperCanCapture() {
+			t.Fatal("a bound helper that cannot capture must keep the Wayland session refused")
 		}
 	})
 }

@@ -63,7 +63,7 @@ clear message instead of installing a binary that can't run.
 
 ### Supported Linux Distributions
 
-<BetaNote feature="linux_agent" detail="The Linux agent runs as a systemd service on amd64 and arm64. The table below lists what works on each distribution, and remote desktop needs an X11 session." />
+<BetaNote feature="linux_agent" detail="The Linux agent runs as a systemd service on amd64 and arm64. The table below lists what works on each distribution. Remote desktop works on X11, and on Wayland when the desktop grants capture and input." />
 
 The Linux agent is a statically linked binary, so it runs on any amd64 or
 arm64 distribution, and it is installed as a **systemd** service. What works
@@ -76,17 +76,17 @@ beyond that depends on the distribution's package manager and display server:
 | Software inventory | Yes (dpkg) | Yes (rpm) | Yes (rpm) | No (pacman not collected) |
 | OS patch management | Yes (apt) | Yes (dnf/yum) | No (zypper) | No (pacman) |
 | Disk encryption (LUKS) and firewall (ufw, firewalld) status | Yes | Yes | Yes | Yes |
-| Remote desktop and screenshots | X11 sessions only | X11 sessions only | X11 sessions only | X11 sessions only |
+| Remote desktop | X11, and Wayland when the portal grants capture and input | X11, and Wayland when the portal grants capture and input | X11, and Wayland when the portal grants capture and input | X11, and Wayland when the portal grants capture and input |
+| Screenshots | X11 sessions only | X11 sessions only | X11 sessions only | X11 sessions only |
 
 <Aside type="caution" title="Wayland sessions">
-  Remote desktop and screenshots require an X11 session. Wayland-only
-  sessions -- the default GNOME and KDE sessions on current Ubuntu and Fedora
-  releases, and compositors such as Hyprland and Sway -- are not supported
-  yet. When no X11 display exists the device page reports **Wayland
-  Unsupported** and **Connect Desktop** is disabled; on compositors that run
-  XWayland the agent may attach to that display instead and show only X11
-  application windows. Everything else works normally. Where the login
-  screen offers an X11 session, selecting it restores remote desktop.
+  Wayland remote desktop uses the desktop portal and PipeWire inside the
+  logged-in session. The person at the machine may need to accept the
+  screen-share prompt. If capture or input cannot be granted, the start is
+  refused with that reason. Screenshots still require an X11 display. Set
+  `desktop_wayland_helper: false` to keep **Wayland Unsupported** and leave
+  **Connect Desktop** disabled. Where XWayland is running, an X11 attach can
+  still show only X11 application windows.
 </Aside>
 
 Distributions without systemd (for example Alpine with OpenRC) can run the

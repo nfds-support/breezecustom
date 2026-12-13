@@ -128,9 +128,9 @@ func assertNoTicketInError(t *testing.T, err error, ticket string) {
 }
 
 func TestDetectCapabilities_LinuxDesktopHelperNoBackend(t *testing.T) {
-	restore := linuxSessionBackendRegistered
-	t.Cleanup(func() { linuxSessionBackendRegistered = restore })
-	linuxSessionBackendRegistered = func() bool { return false }
+	restore := linuxSessionBackendCanCapture
+	t.Cleanup(func() { linuxSessionBackendCanCapture = restore })
+	linuxSessionBackendCanCapture = func() bool { return false }
 
 	for _, display := range []string{"wayland:wayland-0", "x11::0"} {
 		caps := detectCapabilitiesForOS("linux", ipc.HelperBinaryDesktopHelper, ipc.DesktopContextUserSession, display)
@@ -144,13 +144,13 @@ func TestDetectCapabilities_LinuxDesktopHelperNoBackend(t *testing.T) {
 }
 
 func TestDetectCapabilities_LinuxDesktopHelperWithBackend(t *testing.T) {
-	restore := linuxSessionBackendRegistered
-	t.Cleanup(func() { linuxSessionBackendRegistered = restore })
-	linuxSessionBackendRegistered = func() bool { return true }
+	restore := linuxSessionBackendCanCapture
+	t.Cleanup(func() { linuxSessionBackendCanCapture = restore })
+	linuxSessionBackendCanCapture = func() bool { return true }
 
 	caps := detectCapabilitiesForOS("linux", ipc.HelperBinaryDesktopHelper, ipc.DesktopContextUserSession, "wayland:wayland-0")
 	if !caps.CanCapture {
-		t.Fatal("a registered session backend should let the Linux desktop helper report CanCapture")
+		t.Fatal("a session backend whose probe succeeds should let the Linux desktop helper report CanCapture")
 	}
 	if caps.CanNotify || caps.CanTray || caps.CanClipboard {
 		t.Fatalf("caps = %+v, want notify/tray/clipboard false", caps)
@@ -175,9 +175,9 @@ func TestLinuxSessionBackendRegistered_ReadsDesktopRegistry(t *testing.T) {
 
 // The Linux user-helper is not a desktop helper; its capabilities are unchanged.
 func TestDetectCapabilities_LinuxUserHelperUnchanged(t *testing.T) {
-	restore := linuxSessionBackendRegistered
-	t.Cleanup(func() { linuxSessionBackendRegistered = restore })
-	linuxSessionBackendRegistered = func() bool { return false }
+	restore := linuxSessionBackendCanCapture
+	t.Cleanup(func() { linuxSessionBackendCanCapture = restore })
+	linuxSessionBackendCanCapture = func() bool { return false }
 
 	caps := detectCapabilitiesForOS("linux", ipc.HelperBinaryUserHelper, "", "x11::0")
 	if !caps.CanCapture || !caps.CanNotify || !caps.CanTray {

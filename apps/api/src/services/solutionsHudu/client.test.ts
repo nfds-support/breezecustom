@@ -8,6 +8,6 @@ describe('normalizeHuduBaseUrl', () => {
 
   it('rejects http and embedded credentials', () => {
     expect(() => normalizeHuduBaseUrl('http://example.huducloud.com')).toThrow(/https/);
-    expect(() => normalizeHuduBaseUrl('https://user:pass@example.huducloud.com')).toThrow(/credentials/);
+    expect(() => normalizeHuduBaseUrl('https://user:pass@example.com')).toThrow(/credentials/);
   });
 });

@@ -75,12 +75,13 @@ export default function VoipmsIntegration() {
           }),
         }),
         successMessage: "VoIP.ms connection saved",
+        errorFallback: "VoIP.ms connection could not be saved.",
       });
       setUsername("");
       setPassword("");
       await load();
     } catch (err) {
-      handleActionError(err);
+      handleActionError(err, "VoIP.ms connection could not be saved.");
       if (!(err instanceof ActionError)) setError("VoIP.ms connection could not be saved.");
     }
   }
@@ -90,9 +91,10 @@ export default function VoipmsIntegration() {
       await runAction({
         request: () => fetchWithAuth("/voipms/sync", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }),
         successMessage: "VoIP.ms sync scheduled",
+        errorFallback: "VoIP.ms sync could not be scheduled.",
       });
     } catch (err) {
-      handleActionError(err);
+      handleActionError(err, "VoIP.ms sync could not be scheduled.");
     }
   }
 
@@ -107,10 +109,11 @@ export default function VoipmsIntegration() {
           body: JSON.stringify({ account, orgId, ignored }),
         }),
         successMessage: ignored ? "Sub-account ignored" : "Sub-account mapped",
+        errorFallback: "Sub-account map could not be saved.",
       });
       await load();
     } catch (err) {
-      handleActionError(err);
+      handleActionError(err, "Sub-account map could not be saved.");
     }
   }
 

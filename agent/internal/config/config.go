@@ -156,8 +156,9 @@ type Config struct {
 
 	// DesktopWaylandHelper turns on the Linux per-session desktop helper
 	// (#12117): root spawns an unprivileged helper into a Wayland session
-	// with systemd-run. Default false; with it off the agent never
-	// constructs the helper manager. Linux only.
+	// with systemd-run. Default true now that the helper carries the
+	// Wayland capture backend. Set it false to keep the previous
+	// Wayland-unsupported refusal. Linux only.
 	DesktopWaylandHelper bool `mapstructure:"desktop_wayland_helper"`
 
 	// PAMEnabled opts into dormant elevation-account provisioning at startup.
@@ -420,6 +421,7 @@ func Default() *Config {
 		LogMaxBackups:                3,
 		LogShippingLevel:             "warn",
 		PAMEnabled:                   false,
+		DesktopWaylandHelper:         true,
 		PAMActuatorStrategy:          "sendinput",
 		MaxConcurrentCommands:        10,
 		CommandQueueSize:             100,

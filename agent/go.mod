@@ -10,9 +10,11 @@ require (
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.5
 	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.30
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.116.2
+	github.com/ebitengine/purego v0.11.3
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/getsentry/sentry-go v0.50.0
 	github.com/go-ole/go-ole v1.3.0
+	github.com/godbus/dbus/v5 v5.2.4
 	github.com/google/go-tpm v0.9.8
 	github.com/google/uuid v1.6.0
 	github.com/gopacket/gopacket v1.8.1
@@ -55,7 +57,6 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.7 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sts v1.53.2 // indirect
 	github.com/aws/smithy-go v1.28.11 // indirect
-	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/geoffgarside/ber v1.1.0 // indirect
 	github.com/github/smimesign v0.2.1-0.20251208172637-21a327cc040b // indirect
 	github.com/go-viper/mapstructure/v2 v2.4.0 // indirect

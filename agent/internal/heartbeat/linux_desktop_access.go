@@ -10,6 +10,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/breeze-rmm/agent/internal/remote/desktop"
 	"github.com/breeze-rmm/agent/internal/remote/desktop/x11"
 )
 
@@ -36,13 +37,15 @@ func linuxDesktopAccessFromProbe(err error, now time.Time, waylandHelperCanCaptu
 	return &DesktopAccessState{Mode: "unavailable", Reason: reason, CheckedAt: now}
 }
 
-// linuxWaylandHelperCanCapture reports whether the active seat session's
-// desktop helper is connected and allowed to capture. Only an already bound
-// helper counts: answering the heartbeat never starts one. With the flag off
-// or no manager it returns false without asking logind.
+// linuxWaylandHelperCanCapture reports whether a Wayland seat can be offered
+// for remote desktop. The heartbeat never spawns a helper. An eligible
+// Wayland seat is offered before the first helper exists, so Connect Desktop
+// can start one. A helper that has already reported it cannot capture keeps
+// the session refused. With the flag off or no manager it returns false
+// without asking logind.
 func (h *Heartbeat) linuxWaylandHelperCanCapture() bool {
 	ctrl, on := h.linuxDesktopWaylandHelperOn()
-	if !on {
+	if !on || !desktop.WaylandBackendCompiled {
 		return false
 	}
 	active, err := h.linuxActiveSeat()
@@ -52,6 +55,16 @@ func (h *Heartbeat) linuxWaylandHelperCanCapture() bool {
 	}
 	if linuxDesktopRoute(true, active, true) != routeHelper {
 		return false
+	}
+	bound := ctrl.BoundSession(active.Session)
+	if bound == nil {
+		return true
+	}
+	if caps := bound.GetCapabilities(); caps != nil && !caps.CanCapture {
+		return false
+	}
+	if caps := bound.GetCapabilities(); caps == nil {
+		return true
 	}
 	return linuxCapableBoundHelper(ctrl, active.Session) != nil
 }

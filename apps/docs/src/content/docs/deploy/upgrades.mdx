@@ -1118,7 +1118,7 @@ Not verified on real hardware or accounts before this release:
 - **macOS:** the Apple Silicon upgrade-in-place leg (Intel passed with no permission prompt); remote desktop double-click; Breeze Assist labels in Portuguese; the HiDPI half of mid-session resolution changes; the helper's self-restart on a stale Screen Recording grant. The Local Network prompt on update is still open.
 - **Windows:** agent self-uninstall, sign-in screen capture, the YARA rule-cache exclusion, OneDrive placeholder files with a Microsoft account, and the agent half of several remote desktop and Breeze Viewer fixes. Viewer clipboard passed most cases; one case is intermittent.
 - **Hardware vendors:** the HP, Lenovo and Surface observe steps.
-- **Linux:** Wayland capture (still unsupported) and read-only root filesystems.
+- **Linux:** Wayland remote desktop needs a lab check on GNOME and KDE, and screenshots still need X11. Read-only root filesystems are also unverified.
 - **Built-in H.264 encoder fallback** ([#11639](https://github.com/LanternOps/breeze/issues/11639)): a fix landed; picture quality after a burst on a static screen is unconfirmed.
 - **External accounts:** Entra SCIM, directory deprovisioning against live Entra or Google directories, Zammad import against a live instance, TD SYNNEX price-file staleness and Microsoft 365 Admin actions. Start with a dry run and a test user.
 - **Portal Sign in with Google** ships switched off.

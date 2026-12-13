@@ -27,8 +27,9 @@ import (
 
 // errConfigOwnerUnverified: whether an owner is an administrator could not be
 // decided (the account lookup failed or did not answer in time, e.g. a domain
-// account while the domain is unreachable). Callers neither trust nor discard
-// anything on it; the decision is retried later.
+// account while the domain is unreachable). An Azure AD owner is not left
+// here when local Administrators membership can be read by SID. Callers
+// neither trust nor discard anything on it; the decision is retried later.
 var errConfigOwnerUnverified = errors.New("could not confirm whether the owner is an administrator; this is checked again on the next start")
 
 // errAccountNotFound is what adminGroupMember returns for a SID that names no

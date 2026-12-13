@@ -5,6 +5,7 @@ import {
   securityDevicesPage,
   securityOverview,
 } from '../../services/portal/securityReadModel';
+import { portalDnsThreatEvents } from '../../services/portal/dnsThreatPortal';
 import {
   applyPortalCacheHeaders,
   buildWeakEtag,
@@ -60,6 +61,11 @@ portalSecurityRoutes.get(
     );
   },
 );
+
+portalSecurityRoutes.get('/security/dns-threats', async (c) => {
+  const auth = c.get('portalAuth');
+  return cached(c, { data: await portalDnsThreatEvents(auth.user.orgId) });
+});
 
 portalSecurityRoutes.get(
   '/security/devices',

@@ -4,6 +4,7 @@ import { Hono } from 'hono';
 const mocks = vi.hoisted(() => ({
   overview: vi.fn(),
   devices: vi.fn(),
+  dnsThreats: vi.fn(),
   brandingRows: [] as Array<{ enableSecurity: boolean }>,
 }));
 
@@ -24,6 +25,10 @@ vi.mock('../../services/portalAccessPolicy', async (importOriginal) => {
 vi.mock('../../services/portal/securityReadModel', () => ({
   securityOverview: mocks.overview,
   securityDevicesPage: mocks.devices,
+}));
+
+vi.mock('../../services/portal/dnsThreatPortal', () => ({
+  portalDnsThreatEvents: mocks.dnsThreats,
 }));
 
 vi.mock('../../services/portal/timezone', () => ({
@@ -150,6 +155,18 @@ it('validates days and calls the overview with the session org', async () => {
   expect(response.headers.get('cache-control')).toContain('private, max-age=30');
   expect(response.headers.get('etag')).toMatch(/^W\//);
   expect((await isolatedApp().request('/security/overview?days=91')).status).toBe(400);
+});
+
+it('returns device-attributed DNS threats for the session organization', async () => {
+  mocks.dnsThreats.mockResolvedValue([
+    { id: 'evt-1', deviceId: 'dev-1', hostname: 'host-1', domain: 'bad.example', category: 'malware', timestamp: '2026-12-01T00:00:00.000Z' },
+  ]);
+  const response = await isolatedApp().request('/security/dns-threats');
+  expect(response.status).toBe(200);
+  expect(mocks.dnsThreats).toHaveBeenCalledWith(ORG_ID);
+  expect(await response.json()).toEqual({
+    data: [{ id: 'evt-1', deviceId: 'dev-1', hostname: 'host-1', domain: 'bad.example', category: 'malware', timestamp: '2026-12-01T00:00:00.000Z' }],
+  });
 });
 
 it('paginates security devices', async () => {

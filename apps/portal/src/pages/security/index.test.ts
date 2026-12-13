@@ -18,7 +18,7 @@ describe('security page visibility gate', () => {
   it('reads the gate off both calls — either one refusing means the page is off', () => {
     // /security/overview and /security/devices sit behind the same gate, so a
     // check on one alone would miss a page that only half-refused.
-    expect(pageSource).toMatch(/isPortalPageDisabled\(overview, devices\)/);
+    expect(pageSource).toMatch(/isPortalPageDisabled\(overview, devices, dnsThreats\)/);
   });
 });
 

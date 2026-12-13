@@ -9,6 +9,7 @@ import {
   devices,
   invoiceLines,
   invoices,
+  portalBranding,
   ticketComments,
   tickets,
 } from '../../db/schema';
@@ -18,6 +19,7 @@ import { createTicketSchema, ticketParamSchema } from './schemas';
 import { validatePortalCookieCsrfRequest } from './helpers';
 import { solutionTicketMayReply, solutionTicketReadable } from './solutionTicketAccess';
 import { sanitizeRichTextHtml } from '../../services/richTextSanitize';
+import { portalDnsThreatEvents } from '../../services/portal/dnsThreatPortal';
 
 export const portalSolutionsRoutes = new Hono();
 
@@ -195,6 +197,27 @@ portalSolutionsRoutes.post('/solutions/:id/tickets', zValidator('param', solutio
     ON CONFLICT (solution_id, ticket_id) DO NOTHING
   `);
   return c.json({ data: { id: created.id, ticketNumber: customerTicketNumber(created) } }, 201);
+});
+
+portalSolutionsRoutes.get('/solutions/:id/dns-threats', zValidator('param', solutionParam), async (c) => {
+  const user = viewer(c);
+  const id = c.req.valid('param').id;
+  const solution = await loadActiveSolution(user.orgId, id);
+  if (!solution) return c.json({ error: 'Solution not found' }, 404);
+  const [branding] = await db
+    .select({ enableSecurity: portalBranding.enableSecurity })
+    .from(portalBranding)
+    .where(eq(portalBranding.orgId, user.orgId))
+    .limit(1);
+  if (branding?.enableSecurity !== true) {
+    return c.json({ error: 'Security is not enabled', code: 'PORTAL_SECURITY_DISABLED' }, 403);
+  }
+  const linked = await db.execute(sql`
+    SELECT device_id AS "deviceId" FROM solutions_devices
+     WHERE solution_id = ${id}::uuid AND org_id = ${user.orgId}::uuid
+  `) as unknown as Array<{ deviceId: string }>;
+  const deviceIds = (Array.isArray(linked) ? linked : []).map((row) => row.deviceId);
+  return c.json({ data: await portalDnsThreatEvents(user.orgId, deviceIds) });
 });
 
 portalSolutionsRoutes.get('/solutions/:id/infrastructure', zValidator('param', solutionParam), async (c) => {

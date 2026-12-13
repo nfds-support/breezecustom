@@ -163,6 +163,7 @@ const VISIBILITY_MODULES: Record<string, string> = {
   'services/portal/patchDetailReadModel.ts': 'read model: portal patch detail',
   'services/portal/vulnerabilityDetailReadModel.ts': 'read model: portal vulnerability detail',
   'services/portal/securityReadModel.ts': 'read model: portal security',
+  'services/portal/dnsThreatPortal.ts': 'read model: portal blocked DNS threats, device-matched rows only',
   'services/reportGenerationService.ts': 'report: per-org report builders',
   'services/securityComplianceReport.ts': 'report: the posture report counts the org\'s managed devices (managedDeviceConditions, parked excluded) to state how many its site filter left out (#12044); selects no targets',
   'services/reportScope.ts': 'report: scope (already excludes the holding org)',

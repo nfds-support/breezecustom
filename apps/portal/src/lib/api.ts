@@ -1726,6 +1726,11 @@ export const portalApi = {
       config
     ),
 
+  getSecurityDnsThreats: (
+    config: ApiRequestConfig = {},
+  ): Promise<ApiResponse<{ data: Array<{ id: string; deviceId: string; hostname: string; domain: string; category: string; timestamp: string }> }>> =>
+    apiGet('/portal/security/dns-threats', config),
+
   getSecurityDevices: (
     params: ListParams = {},
     config: ApiRequestConfig = {}
@@ -1892,6 +1897,8 @@ export const portalApi = {
     apiGet<{ data: Array<{ id: string; ticketNumber: string; subject: string; status: string }> }>(`/portal/solutions/${encodeURIComponent(id)}/tickets`, config),
   getSolutionTicket: (id: string, ticketId: string, config: ApiRequestConfig = {}) =>
     apiGet<{ data: { ticket: { id: string; ticketNumber: string; subject: string; description: string; status: string; canReply: boolean }; comments: Array<{ authorName: string | null; content: string }> } }>(`/portal/solutions/${encodeURIComponent(id)}/tickets/${encodeURIComponent(ticketId)}`, config),
+  getSolutionDnsThreats: (id: string, config: ApiRequestConfig = {}) =>
+    apiGet<{ data: Array<{ id: string; hostname: string; domain: string; category: string; timestamp: string }> }>(`/portal/solutions/${encodeURIComponent(id)}/dns-threats`, config),
   getSolutionInfrastructure: (id: string, config: ApiRequestConfig = {}) =>
     apiGet<{ data: Array<{ id: string; hostname: string; status: string }>; note?: string }>(`/portal/solutions/${encodeURIComponent(id)}/infrastructure`, config),
   getSolutionBilling: (id: string, config: ApiRequestConfig = {}) =>

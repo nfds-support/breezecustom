@@ -2,6 +2,7 @@
 import PortalLayout from '../../layouts/PortalLayout.astro';
 import { SecurityOverview } from '../../components/portal/SecurityOverview';
 import { SecurityDeviceTable } from '../../components/portal/SecurityDeviceTable';
+import { SecurityDnsThreats } from '../../components/portal/SecurityDnsThreats';
 import { ErrorNotice, PageHeader } from '../../components/portal/ui';
 import { portalApi } from '../../lib/api';
 import { buildServerApiConfig } from '../../lib/server';
@@ -9,11 +10,12 @@ import { redirectToLoginAfter401 } from '../../lib/session';
 import { isPortalPageDisabled, redirectToPortalHomeAfterDisabled } from '../../lib/visibilityGate';
 
 const config = buildServerApiConfig(Astro.request);
-const [overview, devices] = await Promise.all([
+const [overview, devices, dnsThreats] = await Promise.all([
   portalApi.getSecurityOverview(30, config),
   portalApi.getSecurityDevices({ page: 1, limit: 100 }, config),
+  portalApi.getSecurityDnsThreats(config),
 ]);
-if (overview.statusCode === 401 || devices.statusCode === 401) {
+if (overview.statusCode === 401 || devices.statusCode === 401 || dnsThreats.statusCode === 401) {
   return redirectToLoginAfter401(Astro);
 }
 
@@ -21,7 +23,7 @@ if (overview.statusCode === 401 || devices.statusCode === 401) {
 // setting, not a load failure, so the page bounces instead of asking the customer
 // to chase their IT team about a switch the IT team just threw (#4932). Every
 // other 403 ("Account is not active") still renders inline via the error copy.
-if (isPortalPageDisabled(overview, devices)) {
+if (isPortalPageDisabled(overview, devices, dnsThreats)) {
   return redirectToPortalHomeAfterDisabled(Astro);
 }
 ---
@@ -54,6 +56,15 @@ if (isPortalPageDisabled(overview, devices)) {
       : (
           <div class="mt-10" data-testid="portal-security-devices-error">
             <ErrorNotice>We couldn't load your device list just now. Your IT team can help.</ErrorNotice>
+          </div>
+        )
+  }
+  {
+    dnsThreats.data
+      ? <SecurityDnsThreats events={dnsThreats.data.data} />
+      : (
+          <div class="mt-10" data-testid="portal-security-dns-error">
+            <ErrorNotice>We couldn't load blocked DNS threats just now. Your IT team can help.</ErrorNotice>
           </div>
         )
   }

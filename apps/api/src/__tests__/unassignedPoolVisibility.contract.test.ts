@@ -156,6 +156,7 @@ const EPHEMERAL_ONLY: Record<string, string> = {
   'services/portal/patchDetailReadModel.ts': 'portal users belong to one customer org, never a holding org',
   'services/portal/vulnerabilityDetailReadModel.ts': 'portal users belong to one customer org, never a holding org',
   'services/portal/securityReadModel.ts': 'portal users belong to one customer org, never a holding org',
+  'services/portal/dnsThreatPortal.ts': 'portal users belong to one customer org, never a holding org',
   'services/portal/backupReadModel.ts': 'portal users belong to one customer org, never a holding org',
   'services/quickSupportOrg.ts': 'the Quick Support helpers themselves',
   'services/unassignedPool/assignParkedDeviceSteps.ts': 'identity collisions in the assignment destination, a real customer org',
@@ -239,8 +240,10 @@ const EPHEMERAL_ONLY: Record<string, string> = {
  * heartbeat rename runs (notParkedDeviceCondition() beside the filter).
  * 93 → 94: routes/portal/solutions.ts, the solution infrastructure list
  * (EPHEMERAL_ONLY: portal users belong to one customer org, never a holding org).
+ * 94 → 95: services/portal/dnsThreatPortal.ts, the portal blocked-DNS list
+ * (EPHEMERAL_ONLY: portal users belong to one customer org, never a holding org).
  */
-const EPHEMERAL_DISCOVERED_FILES = 94;
+const EPHEMERAL_DISCOVERED_FILES = 95;
 
 describe('contract: device counts and listings leave parked devices out', () => {
   const found = DEVICE_FILES

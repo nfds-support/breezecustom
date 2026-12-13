@@ -43,6 +43,7 @@
       "billing": "Contrats et facturation",
       "service": "Prestations",
       "documents": "Documentation",
+      "roadmap": "Feuille de route",
       "trust": "Centre de confiance",
       "activity": "Activité"
     },
@@ -658,6 +659,63 @@
         "updated": "Document mis à jour",
         "deleted": "Document supprimé"
       }
+    },
+    "roadmap": {
+      "title": "Feuille de route",
+      "subtitle": "Un tableau pour cette organisation. Déplacez une carte avec le choix de colonne.",
+      "loading": "Chargement de la feuille de route…",
+      "newCard": "Nouvelle carte",
+      "emptyColumn": "Aucune carte dans cette colonne.",
+      "draft": "Brouillon interne",
+      "save": "Enregistrer la carte",
+      "close": "Fermer",
+      "delete": "Supprimer la carte",
+      "openQuote": "Ouvrir le devis",
+      "draftQuote": "Devis brouillon. Le client ne le voit pas.",
+      "offerImplemented": "Le devis lié est accepté. Déplacez cette carte vers Réalisé.",
+      "reviews": "Revues trimestrielles",
+      "noReviews": "Aucune revue trimestrielle pour le moment.",
+      "published": "Publiée",
+      "reviewDraft": "Brouillon",
+      "publish": "Publier la revue",
+      "saveReview": "Enregistrer la revue",
+      "columns": {
+        "recommended": "Recommandé",
+        "q1": "T1",
+        "q2": "T2",
+        "q3": "T3",
+        "q4": "T4",
+        "implemented": "Réalisé"
+      },
+      "fields": {
+        "title": "Titre",
+        "body": "Détails",
+        "column": "Colonne",
+        "sortOrder": "Ordre",
+        "amount": "Montant",
+        "currency": "Devise",
+        "portalVisible": "Visible dans le portail",
+        "quote": "Devis",
+        "ticket": "Billet",
+        "solution": "Offre",
+        "none": "Aucun",
+        "year": "Année civile",
+        "quarter": "Trimestre",
+        "narrative": "Texte",
+        "citedCards": "Cartes citées",
+        "citedRuns": "Exécutions de rapport citées"
+      },
+      "errors": {
+        "load": "La feuille de route n’a pas pu être chargée.",
+        "save": "La feuille de route n’a pas pu être enregistrée."
+      },
+      "toasts": {
+        "saved": "Carte enregistrée",
+        "implemented": "Carte déplacée vers Réalisé",
+        "deleted": "Carte supprimée",
+        "reviewSaved": "Revue enregistrée",
+        "published": "Revue publiée"
+      }
     }
   },
   "orgBoard": {
@@ -681,9 +739,18 @@
       "restore": "Restaurer",
       "restoring": "Restauration…"
     },
-    "rowMenu": { "label": "Actions pour {{name}}" },
-    "search": { "label": "Rechercher des organisations, des contacts et des e-mails" },
-    "lens": { "label": "Vue", "setup": "Configuration", "account": "Compte", "both": "Les deux" },
+    "rowMenu": {
+      "label": "Actions pour {{name}}"
+    },
+    "search": {
+      "label": "Rechercher des organisations, des contacts et des e-mails"
+    },
+    "lens": {
+      "label": "Vue",
+      "setup": "Configuration",
+      "account": "Compte",
+      "both": "Les deux"
+    },
     "filters": {
       "label": "Filtrer",
       "all": "Toutes",
@@ -694,8 +761,20 @@
       "archived": "Archivées",
       "unlinked": "Non liés"
     },
-    "sort": { "label": "Trier", "manual": "Ordre manuel", "name": "De A à Z", "tickets": "Tickets ouverts" },
-    "columns": { "organization": "Organisation", "setup": "Configuration", "account": "Données du compte", "tickets": "Tickets ouverts", "actions": "Actions sur la ligne", "integrations": "Intégrations" },
+    "sort": {
+      "label": "Trier",
+      "manual": "Ordre manuel",
+      "name": "De A à Z",
+      "tickets": "Tickets ouverts"
+    },
+    "columns": {
+      "organization": "Organisation",
+      "setup": "Configuration",
+      "account": "Données du compte",
+      "tickets": "Tickets ouverts",
+      "actions": "Actions sur la ligne",
+      "integrations": "Intégrations"
+    },
     "band": {
       "label": "Préparation des comptes",
       "all": "Comptes",
@@ -742,8 +821,17 @@
       "backup": "Ouvrir la sauvegarde de {{orgName}}"
     },
     "integrations": {
-      "system": { "psa": "PSA", "dns_filter": "Filtre DNS" },
-      "state": { "linked": "Lié", "pending": "En attente", "error": "Nécessite une attention", "identity": "Identité seulement", "not_linked": "Non lié" },
+      "system": {
+        "psa": "PSA",
+        "dns_filter": "Filtre DNS"
+      },
+      "state": {
+        "linked": "Lié",
+        "pending": "En attente",
+        "error": "Nécessite une attention",
+        "identity": "Identité seulement",
+        "not_linked": "Non lié"
+      },
       "reason": {
         "suggested_match": "Correspondance suggérée, pas encore confirmée",
         "sync_error": "Échec de la dernière synchronisation",
@@ -772,7 +860,11 @@
         "openSettings": "Ouvrir les paramètres {{system}}"
       }
     },
-    "tickets": { "open": "{{count}} ouverts", "awaiting": "{{count}} en attente du client", "sla": "{{count}} SLA dépassés" },
+    "tickets": {
+      "open": "{{count}} ouverts",
+      "awaiting": "{{count}} en attente du client",
+      "sla": "{{count}} SLA dépassés"
+    },
     "meta": {
       "workspace": "Espace de travail",
       "devices_one": "{{count}} appareil",

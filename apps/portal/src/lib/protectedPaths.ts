@@ -28,6 +28,7 @@ export const PORTAL_PROTECTED_PREFIXES = [
   '/service',
   '/documents',
   '/solutions',
+  '/roadmap',
   '/network',
   PORTAL_ACCOUNT_DISABLED_PAGE
 ] as const;

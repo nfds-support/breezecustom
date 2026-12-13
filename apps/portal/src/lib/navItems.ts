@@ -49,6 +49,7 @@ export function buildPortalNavItems(
     | 'enableService'
     | 'enableDocuments'
     | 'enableSolutions'
+    | 'enableRoadmap'
     | 'enableNetworkVisibility'
     | 'canEditTrustPage'
   >,
@@ -102,6 +103,9 @@ export function buildPortalNavItems(
       : null,
     branding.enableSolutions === true
       ? { href: '/solutions', label: 'Solutions' }
+      : null,
+    branding.enableRoadmap === true
+      ? { href: '/roadmap', label: 'Roadmap' }
       : null,
     branding.enableAssetCheckout === true
       ? { href: '/assets', label: 'Equipment' }

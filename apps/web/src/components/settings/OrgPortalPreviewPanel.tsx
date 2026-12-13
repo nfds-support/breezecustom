@@ -49,6 +49,7 @@ const SECTION_TOGGLE: Record<string, string> = {
   supportUsage: 'enableSupportUsage',
   documents: 'enableDocuments',
   solutions: 'enableSolutions',
+  roadmap: 'enableRoadmap',
 };
 
 /** Org record tabs a readiness check can deep-link to (hash state). */

@@ -43,6 +43,7 @@
       "billing": "Contratti e fatturazione",
       "service": "Servizio",
       "documents": "Documenti",
+      "roadmap": "Piano",
       "trust": "Centro di fiducia",
       "activity": "Attività"
     },
@@ -658,6 +659,63 @@
         "updated": "Documento aggiornato",
         "deleted": "Documento eliminato"
       }
+    },
+    "roadmap": {
+      "title": "Piano",
+      "subtitle": "Una bacheca per questa organizzazione. Sposta una scheda con il controllo della colonna.",
+      "loading": "Caricamento della roadmap…",
+      "newCard": "Nuova scheda",
+      "emptyColumn": "Nessuna scheda in questa colonna.",
+      "draft": "Bozza interna",
+      "save": "Salva scheda",
+      "close": "Chiudi",
+      "delete": "Elimina scheda",
+      "openQuote": "Apri preventivo",
+      "draftQuote": "Preventivo in bozza. Il cliente non lo vede.",
+      "offerImplemented": "Il preventivo collegato è accettato. Sposta questa scheda in Implementato.",
+      "reviews": "Revisioni trimestrali",
+      "noReviews": "Nessuna revisione trimestrale.",
+      "published": "Pubblicata",
+      "reviewDraft": "Bozza",
+      "publish": "Pubblica revisione",
+      "saveReview": "Salva revisione",
+      "columns": {
+        "recommended": "Consigliato",
+        "q1": "T1",
+        "q2": "T2",
+        "q3": "T3",
+        "q4": "T4",
+        "implemented": "Implementato"
+      },
+      "fields": {
+        "title": "Titolo",
+        "body": "Dettagli",
+        "column": "Colonna",
+        "sortOrder": "Ordine",
+        "amount": "Importo",
+        "currency": "Valuta",
+        "portalVisible": "Visibile nel portale",
+        "quote": "Preventivo",
+        "ticket": "Segnalazione",
+        "solution": "Soluzione",
+        "none": "Nessuno",
+        "year": "Anno solare",
+        "quarter": "Trimestre",
+        "narrative": "Testo",
+        "citedCards": "Schede citate",
+        "citedRuns": "Esecuzioni di report citate"
+      },
+      "errors": {
+        "load": "Impossibile caricare la roadmap.",
+        "save": "Impossibile salvare la roadmap."
+      },
+      "toasts": {
+        "saved": "Scheda salvata",
+        "implemented": "Scheda spostata in Implementato",
+        "deleted": "Scheda eliminata",
+        "reviewSaved": "Revisione salvata",
+        "published": "Revisione pubblicata"
+      }
     }
   },
   "orgBoard": {
@@ -681,9 +739,18 @@
       "restore": "Ripristina",
       "restoring": "Ripristino in corso…"
     },
-    "rowMenu": { "label": "Azioni per {{name}}" },
-    "search": { "label": "Cerca organizzazioni, contatti ed e-mail" },
-    "lens": { "label": "Vista", "setup": "Configurazione", "account": "Anagrafica", "both": "Entrambe" },
+    "rowMenu": {
+      "label": "Azioni per {{name}}"
+    },
+    "search": {
+      "label": "Cerca organizzazioni, contatti ed e-mail"
+    },
+    "lens": {
+      "label": "Vista",
+      "setup": "Configurazione",
+      "account": "Anagrafica",
+      "both": "Entrambe"
+    },
     "filters": {
       "label": "Filtra",
       "all": "Tutte",
@@ -694,8 +761,20 @@
       "archived": "Archiviate",
       "unlinked": "Non collegati"
     },
-    "sort": { "label": "Ordina", "manual": "Ordine manuale", "name": "Dalla A alla Z", "tickets": "Ticket aperti" },
-    "columns": { "organization": "Organizzazione", "setup": "Configurazione", "account": "Dati anagrafici", "tickets": "Ticket aperti", "actions": "Azioni della riga", "integrations": "Integrazioni" },
+    "sort": {
+      "label": "Ordina",
+      "manual": "Ordine manuale",
+      "name": "Dalla A alla Z",
+      "tickets": "Ticket aperti"
+    },
+    "columns": {
+      "organization": "Organizzazione",
+      "setup": "Configurazione",
+      "account": "Dati anagrafici",
+      "tickets": "Ticket aperti",
+      "actions": "Azioni della riga",
+      "integrations": "Integrazioni"
+    },
     "band": {
       "label": "Completezza anagrafiche",
       "all": "Anagrafiche",
@@ -742,8 +821,17 @@
       "backup": "Apri il backup di {{orgName}}"
     },
     "integrations": {
-      "system": { "psa": "PSA", "dns_filter": "Filtro DNS" },
-      "state": { "linked": "Collegato", "pending": "In sospeso", "error": "Richiede attenzione", "identity": "Solo identità", "not_linked": "Non collegato" },
+      "system": {
+        "psa": "PSA",
+        "dns_filter": "Filtro DNS"
+      },
+      "state": {
+        "linked": "Collegato",
+        "pending": "In sospeso",
+        "error": "Richiede attenzione",
+        "identity": "Solo identità",
+        "not_linked": "Non collegato"
+      },
       "reason": {
         "suggested_match": "Corrispondenza suggerita, non ancora confermata",
         "sync_error": "Ultima sincronizzazione non riuscita",
@@ -772,7 +860,11 @@
         "openSettings": "Apri le impostazioni di {{system}}"
       }
     },
-    "tickets": { "open": "{{count}} aperti", "awaiting": "{{count}} in attesa del cliente", "sla": "{{count}} SLA violati" },
+    "tickets": {
+      "open": "{{count}} aperti",
+      "awaiting": "{{count}} in attesa del cliente",
+      "sla": "{{count}} SLA violati"
+    },
     "meta": {
       "workspace": "Spazio di lavoro",
       "devices_one": "{{count}} dispositivo",

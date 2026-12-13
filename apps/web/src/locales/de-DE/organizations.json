@@ -43,6 +43,7 @@
       "billing": "Verträge & Abrechnung",
       "service": "Leistungen",
       "documents": "Dokumente",
+      "roadmap": "Fahrplan",
       "trust": "Vertrauenszentrum",
       "activity": "Aktivität"
     },
@@ -658,6 +659,63 @@
         "updated": "Dokument aktualisiert",
         "deleted": "Dokument gelöscht"
       }
+    },
+    "roadmap": {
+      "title": "Fahrplan",
+      "subtitle": "Eine Tafel für diese Organisation. Verschieben Sie eine Karte mit der Spaltenauswahl.",
+      "loading": "Roadmap wird geladen…",
+      "newCard": "Neue Karte",
+      "emptyColumn": "Keine Karten in dieser Spalte.",
+      "draft": "Interner Entwurf",
+      "save": "Karte speichern",
+      "close": "Schließen",
+      "delete": "Karte löschen",
+      "openQuote": "Angebot öffnen",
+      "draftQuote": "Angebotsentwurf. Kunden sehen ihn nicht.",
+      "offerImplemented": "Das verknüpfte Angebot ist angenommen. Karte nach Umgesetzt verschieben.",
+      "reviews": "Quartalsberichte",
+      "noReviews": "Noch keine Quartalsberichte.",
+      "published": "Veröffentlicht",
+      "reviewDraft": "Entwurf",
+      "publish": "Bericht veröffentlichen",
+      "saveReview": "Bericht speichern",
+      "columns": {
+        "recommended": "Empfohlen",
+        "q1": "1. Quartal",
+        "q2": "2. Quartal",
+        "q3": "3. Quartal",
+        "q4": "4. Quartal",
+        "implemented": "Umgesetzt"
+      },
+      "fields": {
+        "title": "Titel",
+        "body": "Beschreibung",
+        "column": "Spalte",
+        "sortOrder": "Reihenfolge",
+        "amount": "Betrag",
+        "currency": "Währung",
+        "portalVisible": "Im Portal sichtbar",
+        "quote": "Angebot",
+        "ticket": "Vorgang",
+        "solution": "Lösung",
+        "none": "Keine",
+        "year": "Kalenderjahr",
+        "quarter": "Quartal",
+        "narrative": "Text",
+        "citedCards": "Zitierte Karten",
+        "citedRuns": "Zitierte Berichtsläufe"
+      },
+      "errors": {
+        "load": "Die Roadmap konnte nicht geladen werden.",
+        "save": "Die Roadmap konnte nicht gespeichert werden."
+      },
+      "toasts": {
+        "saved": "Karte gespeichert",
+        "implemented": "Karte nach Umgesetzt verschoben",
+        "deleted": "Karte gelöscht",
+        "reviewSaved": "Bericht gespeichert",
+        "published": "Bericht veröffentlicht"
+      }
     }
   },
   "orgBoard": {
@@ -681,9 +739,18 @@
       "restore": "Wiederherstellen",
       "restoring": "Wird wiederhergestellt…"
     },
-    "rowMenu": { "label": "Aktionen für {{name}}" },
-    "search": { "label": "Organisationen, Kontakte und E-Mail-Adressen durchsuchen" },
-    "lens": { "label": "Ansicht", "setup": "Einrichtung", "account": "Konto", "both": "Beide" },
+    "rowMenu": {
+      "label": "Aktionen für {{name}}"
+    },
+    "search": {
+      "label": "Organisationen, Kontakte und E-Mail-Adressen durchsuchen"
+    },
+    "lens": {
+      "label": "Ansicht",
+      "setup": "Einrichtung",
+      "account": "Konto",
+      "both": "Beide"
+    },
     "filters": {
       "label": "Filtern",
       "all": "Alle",
@@ -694,8 +761,20 @@
       "archived": "Archiviert",
       "unlinked": "Nicht verknüpft"
     },
-    "sort": { "label": "Sortieren", "manual": "Manuelle Reihenfolge", "name": "A bis Z", "tickets": "Offene Tickets" },
-    "columns": { "organization": "Organisation", "setup": "Einrichtung", "account": "Kontodaten", "tickets": "Offene Tickets", "actions": "Zeilenaktionen", "integrations": "Integrationen" },
+    "sort": {
+      "label": "Sortieren",
+      "manual": "Manuelle Reihenfolge",
+      "name": "A bis Z",
+      "tickets": "Offene Tickets"
+    },
+    "columns": {
+      "organization": "Organisation",
+      "setup": "Einrichtung",
+      "account": "Kontodaten",
+      "tickets": "Offene Tickets",
+      "actions": "Zeilenaktionen",
+      "integrations": "Integrationen"
+    },
     "band": {
       "label": "Kontobereitschaft",
       "all": "Konten",
@@ -742,8 +821,17 @@
       "backup": "Backup für {{orgName}} öffnen"
     },
     "integrations": {
-      "system": { "psa": "PSA", "dns_filter": "DNS-Filter" },
-      "state": { "linked": "Verknüpft", "pending": "Ausstehend", "error": "Erfordert Aufmerksamkeit", "identity": "Nur Identität", "not_linked": "Nicht verknüpft" },
+      "system": {
+        "psa": "PSA",
+        "dns_filter": "DNS-Filter"
+      },
+      "state": {
+        "linked": "Verknüpft",
+        "pending": "Ausstehend",
+        "error": "Erfordert Aufmerksamkeit",
+        "identity": "Nur Identität",
+        "not_linked": "Nicht verknüpft"
+      },
       "reason": {
         "suggested_match": "Vorgeschlagene Zuordnung, noch nicht bestätigt",
         "sync_error": "Letzte Synchronisierung fehlgeschlagen",
@@ -772,7 +860,11 @@
         "openSettings": "{{system}}-Einstellungen öffnen"
       }
     },
-    "tickets": { "open": "{{count}} offen", "awaiting": "{{count}} warten auf Kunde", "sla": "{{count}} SLA verletzt" },
+    "tickets": {
+      "open": "{{count}} offen",
+      "awaiting": "{{count}} warten auf Kunde",
+      "sla": "{{count}} SLA verletzt"
+    },
     "meta": {
       "workspace": "Arbeitsbereich",
       "devices_one": "{{count}} Gerät",

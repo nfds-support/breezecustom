@@ -2405,6 +2405,10 @@
         "enableHourBlock": {
           "label": "Support hours",
           "description": "Show prepaid block hours used and remaining inside the customer's Support usage section. Requires Support usage. Not turned on by Enable all visibility."
+        },
+        "enableRoadmap": {
+          "label": "Roadmap",
+          "description": "Show published roadmap cards and quarterly reviews to every portal user of this organization. Draft cards and draft reviews stay with your team."
         }
       }
     },

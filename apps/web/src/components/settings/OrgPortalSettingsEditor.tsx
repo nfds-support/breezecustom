@@ -28,6 +28,7 @@ type PortalSettings = {
   enableService: boolean;
   enableDocuments: boolean;
   enableSolutions: boolean;
+  enableRoadmap: boolean;
   enableLifecycle: boolean;
   enableHardwareHealth: boolean;
   enableHardwareInventory: boolean;
@@ -96,6 +97,7 @@ type VisibilityToggleKey =
   | 'enableService'
   | 'enableDocuments'
   | 'enableSolutions'
+  | 'enableRoadmap'
   | 'enableLifecycle'
   | 'enableHardwareHealth'
   | 'enableHardwareInventory'
@@ -159,6 +161,11 @@ const VISIBILITY_TOGGLES: Array<{
     key: 'enableSolutions',
     labelKey: 'orgPortalSettingsEditor.visibility.toggles.enableSolutions.label',
     descriptionKey: 'orgPortalSettingsEditor.visibility.toggles.enableSolutions.description',
+  },
+  {
+    key: 'enableRoadmap',
+    labelKey: 'orgPortalSettingsEditor.visibility.toggles.enableRoadmap.label',
+    descriptionKey: 'orgPortalSettingsEditor.visibility.toggles.enableRoadmap.description',
   },
   {
     key: 'enableLifecycle',
@@ -299,6 +306,7 @@ export default function OrgPortalSettingsEditor({ orgId, onDirty, onSave }: OrgP
     enableService: true,
     enableDocuments: true,
     enableSolutions: true,
+    enableRoadmap: true,
     enableLifecycle: true,
     enableHardwareHealth: true,
     enableHardwareInventory: true,
@@ -331,6 +339,7 @@ export default function OrgPortalSettingsEditor({ orgId, onDirty, onSave }: OrgP
             enableService: draft.enableService,
             enableDocuments: draft.enableDocuments,
             enableSolutions: draft.enableSolutions,
+            enableRoadmap: draft.enableRoadmap,
             enableLifecycle: draft.enableLifecycle,
             enableHardwareHealth: draft.enableHardwareHealth,
             enableHardwareInventory: draft.enableHardwareInventory,

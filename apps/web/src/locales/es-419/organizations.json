@@ -43,6 +43,7 @@
       "billing": "Contratos y facturación",
       "service": "Servicio",
       "documents": "Documentos",
+      "roadmap": "Hoja de ruta",
       "trust": "Centro de confianza",
       "activity": "Actividad"
     },
@@ -658,6 +659,63 @@
         "updated": "Documento actualizado",
         "deleted": "Documento eliminado"
       }
+    },
+    "roadmap": {
+      "title": "Hoja de ruta",
+      "subtitle": "Un tablero para esta organización. Mueva una tarjeta con el control de columna.",
+      "loading": "Cargando la hoja de ruta…",
+      "newCard": "Nueva tarjeta",
+      "emptyColumn": "No hay tarjetas en esta columna.",
+      "draft": "Borrador interno",
+      "save": "Guardar tarjeta",
+      "close": "Cerrar",
+      "delete": "Eliminar tarjeta",
+      "openQuote": "Abrir cotización",
+      "draftQuote": "Cotización en borrador. El cliente no la ve.",
+      "offerImplemented": "La cotización vinculada está aceptada. Mueva esta tarjeta a Implementado.",
+      "reviews": "Revisiones trimestrales",
+      "noReviews": "Aún no hay revisiones trimestrales.",
+      "published": "Publicada",
+      "reviewDraft": "Borrador",
+      "publish": "Publicar revisión",
+      "saveReview": "Guardar revisión",
+      "columns": {
+        "recommended": "Recomendado",
+        "q1": "T1",
+        "q2": "T2",
+        "q3": "T3",
+        "q4": "T4",
+        "implemented": "Implementado"
+      },
+      "fields": {
+        "title": "Título",
+        "body": "Detalles",
+        "column": "Columna",
+        "sortOrder": "Orden",
+        "amount": "Importe",
+        "currency": "Moneda",
+        "portalVisible": "Visible en el portal",
+        "quote": "Cotización",
+        "ticket": "Incidencia",
+        "solution": "Solución",
+        "none": "Ninguno",
+        "year": "Año calendario",
+        "quarter": "Trimestre",
+        "narrative": "Texto",
+        "citedCards": "Tarjetas citadas",
+        "citedRuns": "Ejecuciones de informe citadas"
+      },
+      "errors": {
+        "load": "No se pudo cargar la hoja de ruta.",
+        "save": "No se pudo guardar la hoja de ruta."
+      },
+      "toasts": {
+        "saved": "Tarjeta guardada",
+        "implemented": "Tarjeta movida a Implementado",
+        "deleted": "Tarjeta eliminada",
+        "reviewSaved": "Revisión guardada",
+        "published": "Revisión publicada"
+      }
     }
   },
   "orgBoard": {
@@ -681,9 +739,18 @@
       "restore": "Restaurar",
       "restoring": "Restaurando…"
     },
-    "rowMenu": { "label": "Acciones para {{name}}" },
-    "search": { "label": "Buscar organizaciones, contactos y correos" },
-    "lens": { "label": "Vista", "setup": "Configuración", "account": "Cuenta", "both": "Ambas" },
+    "rowMenu": {
+      "label": "Acciones para {{name}}"
+    },
+    "search": {
+      "label": "Buscar organizaciones, contactos y correos"
+    },
+    "lens": {
+      "label": "Vista",
+      "setup": "Configuración",
+      "account": "Cuenta",
+      "both": "Ambas"
+    },
     "filters": {
       "label": "Filtrar",
       "all": "Todas",
@@ -694,8 +761,20 @@
       "archived": "Archivadas",
       "unlinked": "Sin vincular"
     },
-    "sort": { "label": "Ordenar", "manual": "Orden manual", "name": "De la A a la Z", "tickets": "Tickets abiertos" },
-    "columns": { "organization": "Organización", "setup": "Configuración", "account": "Datos de la cuenta", "tickets": "Tickets abiertos", "actions": "Acciones de fila", "integrations": "Integraciones" },
+    "sort": {
+      "label": "Ordenar",
+      "manual": "Orden manual",
+      "name": "De la A a la Z",
+      "tickets": "Tickets abiertos"
+    },
+    "columns": {
+      "organization": "Organización",
+      "setup": "Configuración",
+      "account": "Datos de la cuenta",
+      "tickets": "Tickets abiertos",
+      "actions": "Acciones de fila",
+      "integrations": "Integraciones"
+    },
     "band": {
       "label": "Preparación de cuentas",
       "all": "Cuentas",
@@ -742,8 +821,17 @@
       "backup": "Abrir el respaldo de {{orgName}}"
     },
     "integrations": {
-      "system": { "psa": "PSA", "dns_filter": "Filtro DNS" },
-      "state": { "linked": "Vinculado", "pending": "Pendiente", "error": "Requiere atención", "identity": "Solo identidad", "not_linked": "Sin vincular" },
+      "system": {
+        "psa": "PSA",
+        "dns_filter": "Filtro DNS"
+      },
+      "state": {
+        "linked": "Vinculado",
+        "pending": "Pendiente",
+        "error": "Requiere atención",
+        "identity": "Solo identidad",
+        "not_linked": "Sin vincular"
+      },
       "reason": {
         "suggested_match": "Coincidencia sugerida, aún sin confirmar",
         "sync_error": "La última sincronización falló",
@@ -772,7 +860,11 @@
         "openSettings": "Abrir la configuración de {{system}}"
       }
     },
-    "tickets": { "open": "{{count}} abiertos", "awaiting": "{{count}} en espera del cliente", "sla": "{{count}} SLA incumplidos" },
+    "tickets": {
+      "open": "{{count}} abiertos",
+      "awaiting": "{{count}} en espera del cliente",
+      "sla": "{{count}} SLA incumplidos"
+    },
     "meta": {
       "workspace": "Espacio de trabajo",
       "devices_one": "{{count}} dispositivo",

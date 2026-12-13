@@ -6,6 +6,7 @@ import {
   Building2,
   ClipboardCheck,
   FileText,
+  Map,
   LayoutDashboard,
   MapPin,
   Monitor,
@@ -38,6 +39,7 @@ import SendMessageDialog from '@/components/endpointMessages/SendMessageDialog';
 import OrgReportHistory from './OrgReportHistory';
 import OrgServiceTab from './OrgServiceTab';
 import OrgDocumentsTab from './OrgDocumentsTab';
+import OrgRoadmapTab from './OrgRoadmapTab';
 import TrustCenterTab from '@/components/trustCenter/TrustCenterTab';
 import OrgSitesTab from './OrgSitesTab';
 import OrgTicketsTab from './OrgTicketsTab';
@@ -60,6 +62,7 @@ const TAB_ICONS: Record<OrgRecordTab, React.ReactNode> = {
   billing: <Receipt className="h-4 w-4" />,
   service: <ClipboardCheck className="h-4 w-4" />,
   documents: <FileText className="h-4 w-4" />,
+  roadmap: <Map className="h-4 w-4" />,
   trust: <ShieldCheck className="h-4 w-4" />,
   activity: <ActivityIcon className="h-4 w-4" />,
 };
@@ -480,6 +483,7 @@ export default function OrganizationRecordPage({ orgId }: { orgId: string }) {
       {effectiveTab === 'billing' && <OrgBillingTab orgId={orgId} />}
       {effectiveTab === 'service' && <OrgServiceTab orgId={orgId} orgFetch={orgFetch} />}
       {effectiveTab === 'documents' && <OrgDocumentsTab orgId={orgId} orgFetch={orgFetch} />}
+      {effectiveTab === 'roadmap' && <OrgRoadmapTab orgId={orgId} orgFetch={orgFetch} />}
       {effectiveTab === 'trust' && <TrustCenterTab orgId={orgId} orgFetch={orgFetch} />}
       </div>
 

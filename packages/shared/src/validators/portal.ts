@@ -211,6 +211,7 @@ export const updatePortalSettingsSchema = z.object({
   enableService: z.boolean().optional(),
   enableDocuments: z.boolean().optional(),
   enableSolutions: z.boolean().optional(),
+  enableRoadmap: z.boolean().optional(),
   // Portal Hardware Lifecycle (#5719): fail closed, required alongside enableReports.
   enableLifecycle: z.boolean().optional(),
   // Portal advanced visibility W01 (#7731): hardware health, fail closed.

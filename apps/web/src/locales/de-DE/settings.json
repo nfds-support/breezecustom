@@ -2405,6 +2405,10 @@
         "enableHourBlock": {
           "label": "Support-Stunden",
           "description": "Zeigt im Bereich Support-Nutzung des Kunden die verbrauchten und verbleibenden Stunden des vorausbezahlten Stundenkontingents an. Erfordert Support-Nutzung. Wird durch „Alle Sichtbarkeiten aktivieren“ nicht eingeschaltet."
+        },
+        "enableRoadmap": {
+          "label": "Fahrplan",
+          "description": "Zeigt veröffentlichte Roadmap-Karten und Quartalsberichte allen Portalbenutzern dieser Organisation. Entwürfe bleiben bei Ihrem Team."
         }
       }
     },

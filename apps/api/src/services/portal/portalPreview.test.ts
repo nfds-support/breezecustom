@@ -275,7 +275,12 @@ const RUNNER_FN: Record<string, () => ReturnType<typeof vi.fn>> = {
   dashboard: () => m.dashboardForOrg, security: () => m.securityOverview, backups: () => m.backupOverview,
   reports: () => m.listPortalRuns, service: () => m.serviceOverview, documents: () => m.documentsForOrg,
   solutions: () => db.execute as ReturnType<typeof vi.fn>,
+  roadmap: () => db.execute as ReturnType<typeof vi.fn>,
 };
+
+function executeCallsMatching(fragment: string): number {
+  return (db.execute as ReturnType<typeof vi.fn>).mock.calls.filter((call) => JSON.stringify(call[0]).includes(fragment)).length;
+}
 const PU = { id: 'pu-1', contactId: 'c-1', name: 'Pat', email: 'p@x.example' };
 
 describe('buildPortalPreview — per-section staff permission (#9350)', () => {
@@ -308,7 +313,9 @@ describe('buildPortalPreview — per-section staff permission (#9350)', () => {
       const out = await buildPortalPreview({ orgId: ORG, portalUser: null, can: allExcept(denied) });
       const s = out.sections.find((x) => x.key === key)!;
       expect(s).toMatchObject({ data: null, previewAvailable: false, reason: 'permission' });
-      if (RUNNER_FN[key]) expect(RUNNER_FN[key]()).not.toHaveBeenCalled();
+      if (key === 'solutions') expect(executeCallsMatching('solutions_solutions')).toBe(0);
+      else if (key === 'roadmap') expect(executeCallsMatching('roadmap_cards')).toBe(0);
+      else if (RUNNER_FN[key]) expect(RUNNER_FN[key]()).not.toHaveBeenCalled();
     },
   );
 
@@ -319,7 +326,9 @@ describe('buildPortalPreview — per-section staff permission (#9350)', () => {
     const s = out.sections.find((x) => x.key === key)!;
     expect(s).not.toHaveProperty('reason');
     expect(s.previewAvailable).toBe(true);
-    expect(RUNNER_FN[key]!()).toHaveBeenCalledTimes(1);
+    if (key === 'solutions') expect(executeCallsMatching('solutions_solutions')).toBe(1);
+    else if (key === 'roadmap') expect(executeCallsMatching('roadmap_cards')).toBe(1);
+    else expect(RUNNER_FN[key]!()).toHaveBeenCalledTimes(1);
   });
 
   it('dashboard without tickets:read omits only the support tile (portal user picked)', async () => {

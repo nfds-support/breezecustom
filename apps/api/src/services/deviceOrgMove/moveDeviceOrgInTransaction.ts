@@ -230,7 +230,7 @@ export async function moveDeviceOrgInTransaction(
   // Safe to precede the org lock below: SET CONSTRAINTS takes no table
   // locks, so it does not participate in this transaction's lock order.
   await tx.execute(
-    sql`SET CONSTRAINTS time_entries_ticket_org_fk, ticket_parts_ticket_org_fk, assist_requests_ticket_org_fk, ticket_checklist_items_ticket_org_fk, ticket_external_refs_ticket_org_fk, partner_api_idempotency_keys_ticket_org_fk, ticket_approval_requests_ticket_org_fk, ticket_links_source_org_fk, ticket_links_target_org_fk, tickets_org_partner_fk, tickets_merged_into_org_fk DEFERRED`,
+    sql`SET CONSTRAINTS time_entries_ticket_org_fk, ticket_parts_ticket_org_fk, assist_requests_ticket_org_fk, ticket_checklist_items_ticket_org_fk, ticket_external_refs_ticket_org_fk, partner_api_idempotency_keys_ticket_org_fk, ticket_approval_requests_ticket_org_fk, ticket_links_source_org_fk, ticket_links_target_org_fk, tickets_org_partner_fk, tickets_merged_into_org_fk, roadmap_cards_ticket_org_fk DEFERRED`,
   );
   // #7900 W02: the source org's ticket_links lock, SHARED, before any row
   // lock (an advisory lock, so the step-up row lock below is still the first
@@ -1116,6 +1116,16 @@ export async function moveDeviceOrgInTransaction(
         WHERE dv.device_id = ${deviceId}::uuid
           AND dv.ticket_id = t.id
           AND t.org_id IS DISTINCT FROM ${targetOrgId}::uuid`,
+  );
+  // Cards stay with the source org. After the ticket restamp, a card whose
+  // org no longer matches the ticket must drop the pointer or the composite
+  // FK fails at commit.
+  await tx.execute(
+    sql`UPDATE roadmap_cards c SET ticket_id = NULL, updated_at = now()
+        FROM tickets t
+        WHERE c.ticket_id = t.id
+          AND t.device_id = ${deviceId}::uuid
+          AND c.org_id IS DISTINCT FROM t.org_id`,
   );
 
   // Extension tables that must be DELETED (not re-stamped) on org-move: their rows

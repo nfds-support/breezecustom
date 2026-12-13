@@ -1,0 +1,30 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import { RoadmapBoard } from '../../components/portal/RoadmapBoard';
+import { PageHeader, ErrorNotice } from '../../components/portal/ui';
+import { portalApi } from '../../lib/api';
+import { buildServerApiConfig } from '../../lib/server';
+import { redirectToLoginAfter401 } from '../../lib/session';
+import { isPortalPageDisabled, redirectToPortalHomeAfterDisabled } from '../../lib/visibilityGate';
+
+const response = await portalApi.getRoadmap(buildServerApiConfig(Astro.request));
+
+if (response.statusCode === 401) {
+  return redirectToLoginAfter401(Astro);
+}
+
+if (isPortalPageDisabled(response)) {
+  return redirectToPortalHomeAfterDisabled(Astro);
+}
+---
+
+<PortalLayout title="Roadmap">
+  {response.data ? (
+    <RoadmapBoard client:load board={response.data.data} />
+  ) : (
+    <div data-testid="portal-roadmap-error">
+      <PageHeader title="Roadmap" lede="Recommendations, the quarter they are planned for, and published quarterly reviews." />
+      <ErrorNotice>We couldn't load the roadmap just now. Your IT team can help.</ErrorNotice>
+    </div>
+  )}
+</PortalLayout>

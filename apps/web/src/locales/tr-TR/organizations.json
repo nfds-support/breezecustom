@@ -43,6 +43,7 @@
       "billing": "Sözleşmeler ve Faturalandırma",
       "service": "Hizmet",
       "documents": "Belgeler",
+      "roadmap": "Yol haritası",
       "trust": "Güven Merkezi",
       "activity": "Etkinlik"
     },
@@ -658,6 +659,63 @@
         "updated": "Belge güncellendi",
         "deleted": "Belge silindi"
       }
+    },
+    "roadmap": {
+      "title": "Yol haritası",
+      "subtitle": "Bu kuruluş için tek bir pano. Kartı sütun denetimiyle taşıyın.",
+      "loading": "Yol haritası yükleniyor…",
+      "newCard": "Yeni kart",
+      "emptyColumn": "Bu sütunda kart yok.",
+      "draft": "İç taslak",
+      "save": "Kartı kaydet",
+      "close": "Kapat",
+      "delete": "Kartı sil",
+      "openQuote": "Teklifi aç",
+      "draftQuote": "Taslak teklif. Müşteri bunu görmez.",
+      "offerImplemented": "Bağlı teklif kabul edildi. Bu kartı Uygulandı sütununa taşıyın.",
+      "reviews": "Üç aylık değerlendirmeler",
+      "noReviews": "Henüz üç aylık değerlendirme yok.",
+      "published": "Yayımlandı",
+      "reviewDraft": "Taslak",
+      "publish": "Değerlendirmeyi yayımla",
+      "saveReview": "Değerlendirmeyi kaydet",
+      "columns": {
+        "recommended": "Önerilen",
+        "q1": "Ç1",
+        "q2": "Ç2",
+        "q3": "Ç3",
+        "q4": "Ç4",
+        "implemented": "Uygulandı"
+      },
+      "fields": {
+        "title": "Başlık",
+        "body": "Ayrıntılar",
+        "column": "Sütun",
+        "sortOrder": "Sıra",
+        "amount": "Tutar",
+        "currency": "Para birimi",
+        "portalVisible": "Portalda görünür",
+        "quote": "Teklif",
+        "ticket": "Bilet",
+        "solution": "Çözüm",
+        "none": "Yok",
+        "year": "Takvim yılı",
+        "quarter": "Çeyrek",
+        "narrative": "Metin",
+        "citedCards": "Anılan kartlar",
+        "citedRuns": "Anılan rapor çalışmaları"
+      },
+      "errors": {
+        "load": "Yol haritası yüklenemedi.",
+        "save": "Yol haritası kaydedilemedi."
+      },
+      "toasts": {
+        "saved": "Kart kaydedildi",
+        "implemented": "Kart Uygulandı sütununa taşındı",
+        "deleted": "Kart silindi",
+        "reviewSaved": "Değerlendirme kaydedildi",
+        "published": "Değerlendirme yayımlandı"
+      }
     }
   },
   "orgBoard": {
@@ -681,9 +739,18 @@
       "restore": "Geri yükle",
       "restoring": "Geri yükleniyor…"
     },
-    "rowMenu": { "label": "{{name}} için işlemler" },
-    "search": { "label": "Kuruluş, kişi ve e-posta ara" },
-    "lens": { "label": "Görünüm", "setup": "Kurulum", "account": "Hesap", "both": "Her ikisi" },
+    "rowMenu": {
+      "label": "{{name}} için işlemler"
+    },
+    "search": {
+      "label": "Kuruluş, kişi ve e-posta ara"
+    },
+    "lens": {
+      "label": "Görünüm",
+      "setup": "Kurulum",
+      "account": "Hesap",
+      "both": "Her ikisi"
+    },
     "filters": {
       "label": "Filtrele",
       "all": "Tümü",
@@ -694,8 +761,20 @@
       "archived": "Arşivlenenler",
       "unlinked": "Bağlı olmayan"
     },
-    "sort": { "label": "Sırala", "manual": "Elle sıralama", "name": "A'dan Z'ye", "tickets": "Açık biletler" },
-    "columns": { "organization": "Kuruluş", "setup": "Kurulum", "account": "Hesap verileri", "tickets": "Açık biletler", "actions": "Satır işlemleri", "integrations": "Entegrasyonlar" },
+    "sort": {
+      "label": "Sırala",
+      "manual": "Elle sıralama",
+      "name": "A'dan Z'ye",
+      "tickets": "Açık biletler"
+    },
+    "columns": {
+      "organization": "Kuruluş",
+      "setup": "Kurulum",
+      "account": "Hesap verileri",
+      "tickets": "Açık biletler",
+      "actions": "Satır işlemleri",
+      "integrations": "Entegrasyonlar"
+    },
     "band": {
       "label": "Hesap hazırlığı",
       "all": "Hesaplar",
@@ -742,8 +821,17 @@
       "backup": "{{orgName}} yedeklemesini aç"
     },
     "integrations": {
-      "system": { "psa": "PSA", "dns_filter": "DNS filtresi" },
-      "state": { "linked": "Bağlı", "pending": "Beklemede", "error": "İlgilenilmesi gerekiyor", "identity": "Yalnızca kimlik", "not_linked": "Bağlı değil" },
+      "system": {
+        "psa": "PSA",
+        "dns_filter": "DNS filtresi"
+      },
+      "state": {
+        "linked": "Bağlı",
+        "pending": "Beklemede",
+        "error": "İlgilenilmesi gerekiyor",
+        "identity": "Yalnızca kimlik",
+        "not_linked": "Bağlı değil"
+      },
       "reason": {
         "suggested_match": "Önerilen eşleşme, henüz onaylanmadı",
         "sync_error": "Son eşitleme başarısız oldu",
@@ -772,7 +860,11 @@
         "openSettings": "{{system}} ayarlarını aç"
       }
     },
-    "tickets": { "open": "{{count}} açık", "awaiting": "{{count}} müşteri yanıtı bekliyor", "sla": "{{count}} SLA ihlali" },
+    "tickets": {
+      "open": "{{count}} açık",
+      "awaiting": "{{count}} müşteri yanıtı bekliyor",
+      "sla": "{{count}} SLA ihlali"
+    },
     "meta": {
       "workspace": "Çalışma alanı",
       "devices_one": "{{count}} cihaz",

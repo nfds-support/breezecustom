@@ -38,7 +38,7 @@ func copyRawFrame(src []byte, width, height, stride int, format uint32) (*image.
 		return nil, fmt.Errorf("%w: buffer %d bytes, need %d", errBadFrame, len(src), need)
 	}
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
-	for y := 0; y < height; y++ {
+	for y := range height {
 		row := src[y*stride : y*stride+width*4]
 		dst := img.Pix[y*img.Stride : y*img.Stride+width*4]
 		switch format {

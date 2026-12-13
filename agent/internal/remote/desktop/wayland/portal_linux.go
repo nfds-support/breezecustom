@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"sync/atomic"
 
@@ -257,8 +258,8 @@ func (p *portalClient) request(ctx context.Context, iface, method string, args .
 }
 
 func requestToken(args []any) string {
-	for i := len(args) - 1; i >= 0; i-- {
-		opts, ok := args[i].(map[string]dbus.Variant)
+	for _, arg := range slices.Backward(args) {
+		opts, ok := arg.(map[string]dbus.Variant)
 		if !ok {
 			continue
 		}

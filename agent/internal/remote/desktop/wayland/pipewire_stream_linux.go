@@ -88,24 +88,24 @@ func openPipeWireStream(fd int, nodeID uint32) (*pipewireStream, error) {
 	loop := pw.threadLoopGetLoop(s.loop)
 	s.ctx = pw.contextNew(loop, nil, 0)
 	if s.ctx == nil {
-		s.Close()
+		_ = s.Close()
 		return nil, fmt.Errorf("%w: could not create the PipeWire context", errPipeWireUnavailable)
 	}
 	if rc := pw.threadLoopStart(s.loop); rc < 0 {
-		s.Close()
+		_ = s.Close()
 		return nil, fmt.Errorf("%w: could not start the PipeWire loop", errPipeWireUnavailable)
 	}
 	pw.threadLoopLock(s.loop)
 	s.core = pw.contextConnectFd(s.ctx, int32(fd), nil, 0)
 	if s.core == nil {
 		pw.threadLoopUnlock(s.loop)
-		s.Close()
+		_ = s.Close()
 		return nil, fmt.Errorf("%w: could not connect to the portal PipeWire remote", errPipeWireUnavailable)
 	}
 	s.stream = pw.streamNew(s.core, &name[0], nil)
 	if s.stream == nil {
 		pw.threadLoopUnlock(s.loop)
-		s.Close()
+		_ = s.Close()
 		return nil, fmt.Errorf("%w: could not create the capture stream", errPipeWireUnavailable)
 	}
 	s.events = pwStreamEvents{
@@ -119,7 +119,7 @@ func openPipeWireStream(fd int, nodeID uint32) (*pipewireStream, error) {
 	rc := pw.streamConnect(s.stream, pwDirectionInput, nodeID, pwStreamAutoconnect|pwStreamMapBuffers, unsafe.Pointer(&params[0]), 1)
 	pw.threadLoopUnlock(s.loop)
 	if rc < 0 {
-		s.Close()
+		_ = s.Close()
 		return nil, fmt.Errorf("connect capture stream: PipeWire error %d", rc)
 	}
 	return s, nil

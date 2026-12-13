@@ -187,7 +187,7 @@ func (c *portalCapturer) CaptureRegion(x, y, width, height int) (*image.RGBA, er
 		return nil, fmt.Errorf("capture region %d,%d %dx%d is outside the shared screen", x, y, width, height)
 	}
 	out := image.NewRGBA(image.Rect(0, 0, width, height))
-	for row := 0; row < height; row++ {
+	for row := range height {
 		src := img.Pix[(y+row)*img.Stride+x*4 : (y+row)*img.Stride+(x+width)*4]
 		copy(out.Pix[row*out.Stride:], src)
 	}

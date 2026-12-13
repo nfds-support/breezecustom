@@ -4,6 +4,7 @@ package wayland
 
 import (
 	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/breeze-rmm/agent/internal/remote/desktop"
@@ -105,8 +106,8 @@ func (h *portalInput) SendKeyPress(key string, modifiers []string) error {
 		}
 	}
 	err := h.tap(key)
-	for i := len(modifiers) - 1; i >= 0; i-- {
-		_ = h.SendKeyUp(modifiers[i])
+	for _, modifier := range slices.Backward(modifiers) {
+		_ = h.SendKeyUp(modifier)
 	}
 	return err
 }

@@ -369,6 +369,9 @@ export const JOB_SCHEDULES = {
   // session purges, prune old runs. :51 is free in every hour and outside the
   // ≡0 (mod 5) ticks.
   'portal-directory-recover': '51 * * * *',
+  // Solutions Hudu article sync. Hourly, outside the ≡0 (mod 5) ticks.
+  // :46 is free in every hour. A sub-hourly request sweep stays on `every:`.
+  'solutions-hudu-sync': '46 * * * *',
   // Learned networks W01b (#12369): hourly last-seen refresh of shared learned-network rows from device
   // confirmations. :16 was free in every hour and is outside the ≡0 (mod 5) ticks.
   'learned-network-last-seen': '16 * * * *',

@@ -123,6 +123,7 @@ const EXPECTED_NAMES = [
   'monitorScriptWorker',
   'unifiWorker', 'unifiTelemetryWorker', 'snmpRetention', 'patchComplianceReportWorker', 'patchReportRetention',
   'reportScheduleWorker', 'cveEnrichmentWorker', 'wingetIndexSyncWorker', 'vulnerabilityJobs',
+  'solutionsHuduSyncWorker',
   'dnsSyncWorker', 's1SyncWorker', 'huntressSyncWorker',
   // Backup provider integration W02 (#6008 / #6010).
   'backupProviderSyncWorker',

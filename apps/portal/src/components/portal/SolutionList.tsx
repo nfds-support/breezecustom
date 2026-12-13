@@ -11,7 +11,7 @@ export type PortalSolutionSummary = {
 export function SolutionList({ solutions }: { solutions: PortalSolutionSummary[] }) {
   return (
     <div data-testid="portal-solutions-list">
-      <PageHeader title="Solutions" lede="Pick a solution to see its tickets, hosts, billing, releases, and notices." />
+      <PageHeader title="Solutions" lede="Pick a solution to see its tickets, hosts, billing, documentation, releases, and notices." />
       {solutions.length === 0 ? (
         <EmptyState title="No solutions yet">Your IT team has not published a solution for this organization.</EmptyState>
       ) : (

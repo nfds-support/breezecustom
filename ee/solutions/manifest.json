@@ -7,13 +7,19 @@
     "breeze": ">=0.1.0 <0.2.0",
     "serverSdk": "^1.0.0",
     "webSdk": "^1.1.0",
-    "capabilities": ["server.routes.v1", "server.db.rls.v1", "web.pages.v1", "web.navigation.v1"]
+    "capabilities": ["server.routes.v1", "server.db.rls.v1", "server.secrets.v1", "web.pages.v1", "web.navigation.v1"]
   },
   "server": { "entry": "server/index.cjs" },
   "web": {
     "entry": "web/index.js",
-    "pages": [{ "id": "solutions", "path": "/solutions", "element": "solutions-page" }],
-    "navigation": [{ "id": "solutions", "label": "Solutions", "path": "/solutions", "order": 40 }],
+    "pages": [
+      { "id": "solutions", "path": "/solutions", "element": "solutions-page" },
+      { "id": "hudu", "path": "/hudu", "element": "solutions-hudu-page" }
+    ],
+    "navigation": [
+      { "id": "solutions", "label": "Solutions", "path": "/solutions", "order": 40 },
+      { "id": "hudu", "label": "Hudu", "path": "/hudu", "order": 41 }
+    ],
     "slots": []
   },
   "migrationsDir": "migrations",
@@ -34,7 +40,10 @@
       "solutions_releases",
       "solutions_solutions",
       "solutions_ticket_watchers",
-      "solutions_tickets"
+      "solutions_tickets",
+      "solutions_hudu_article_links",
+      "solutions_hudu_articles",
+      "solutions_hudu_company_maps"
     ],
     "orgMergePolicies": {
       "solutions_contracts": { "kind": "repoint" },
@@ -47,7 +56,10 @@
       "solutions_releases": { "kind": "repoint" },
       "solutions_solutions": { "kind": "repoint-dedupe", "key": ["slug"] },
       "solutions_ticket_watchers": { "kind": "repoint" },
-      "solutions_tickets": { "kind": "repoint-dedupe", "key": ["solution_id", "ticket_id"] }
+      "solutions_tickets": { "kind": "repoint-dedupe", "key": ["solution_id", "ticket_id"] },
+      "solutions_hudu_article_links": { "kind": "repoint-dedupe", "key": ["article_id", "solution_id"] },
+      "solutions_hudu_articles": { "kind": "repoint-dedupe", "key": ["hudu_article_id"] },
+      "solutions_hudu_company_maps": { "kind": "repoint-dedupe", "key": ["hudu_company_id"] }
     },
     "deviceCascadeDeleteTables": ["solutions_devices"],
     "deviceOrgDenormalizedTables": ["solutions_devices", "solutions_maintenance_plans"],
@@ -97,6 +109,18 @@
       },
       "solutions_notice_deliveries": {
         "include": ["id", "org_id", "notice_id", "portal_user_id", "channel", "status", "attempted_at"],
+        "exclude": []
+      },
+      "solutions_hudu_company_maps": {
+        "include": ["id", "org_id", "partner_id", "hudu_company_id", "hudu_company_name", "mapped_by", "mapped_at"],
+        "exclude": []
+      },
+      "solutions_hudu_articles": {
+        "include": ["id", "org_id", "company_map_id", "hudu_article_id", "title", "slug", "body", "hudu_url", "hudu_updated_at", "content_fingerprint", "portal_visible", "staff_only", "draft", "archived_at", "created_at", "updated_at"],
+        "exclude": []
+      },
+      "solutions_hudu_article_links": {
+        "include": ["id", "org_id", "article_id", "solution_id", "created_at"],
         "exclude": []
       }
     }

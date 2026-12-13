@@ -243,6 +243,9 @@ export const encryptedColumnRegistry: EncryptedColumnSpec[] = [
   // encryptForColumn (column AAD). The table exists only where the extension's
   // migrations ran; the walker skips it elsewhere.
   { table: 'workspace_sources', column: 'credential_enc', kind: 'text', alwaysAad: true, readersPassBinding: true, description: 'workspace SMB source credential JSON' },
+  // Solutions Hudu API key. Written by the extension through encryptForColumn
+  // (column AAD). The worker opens it with decryptForColumn.
+  { table: 'solutions_hudu_connections', column: 'api_key_encrypted', kind: 'text', alwaysAad: true, readersPassBinding: true, description: 'partner Hudu Cloud API key' },
   // MFA secrets have their own key; rows that predate it were sealed with the
   // general key. The walker rewraps those under the MFA key instead of
   // re-sealing them, so the column stops depending on the general key.

@@ -313,6 +313,12 @@ const PARTNER_TENANT_TABLES: ReadonlyMap<string, string> = new Map<string, strin
   ['partner_entitlements', 'partner_id'],
   // partner_feature_previews (#13604): shape 3, no org_id — this is its ONLY registration list.
   ['partner_feature_previews', 'partner_id'],
+  // Solutions Hudu partner connection, company catalog, and sync runs.
+  // Shape 3, no org_id. Created by a core migration so catalog coverage sees
+  // them even when the solutions extension is off.
+  ['solutions_hudu_connections', 'partner_id'],
+  ['solutions_hudu_companies', 'partner_id'],
+  ['solutions_hudu_sync_runs', 'partner_id'],
   // ai_memory_blocks (Wisp W03 #9909): partner-axis anchor (tenant_partner_id)
   // with owner sub-axes — owner_kind user | org | partner, each owner bound to
   // the anchor by a DEFERRABLE composite FK (users / organizations (id,

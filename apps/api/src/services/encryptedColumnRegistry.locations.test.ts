@@ -190,6 +190,13 @@ const LOCATIONS: Location[] = [
     read: (v) => decryptForColumn('workspace_sources', 'credential_enc', v),
     shape: { kind: 'text', alwaysAad: true },
   },
+  {
+    table: 'solutions_hudu_connections',
+    column: 'api_key_encrypted',
+    writerAad: 'solutions_hudu_connections.api_key_encrypted',
+    read: (v) => decryptForColumn('solutions_hudu_connections', 'api_key_encrypted', v),
+    shape: { kind: 'text', alwaysAad: true },
+  },
 ];
 
 describe('rotation walker covers every durable general-key column', () => {

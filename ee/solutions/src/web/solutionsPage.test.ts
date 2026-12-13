@@ -6,6 +6,7 @@ describe('solutions staff page', () => {
   it('registers the custom element once', () => {
     defineSolutionsElements();
     expect(customElements.get('solutions-page')).toBe(SolutionsPage);
+    expect(customElements.get('solutions-hudu-page')).toBeTruthy();
   });
 
   it('explains that a destroyed Beanstalk host does not remove the solution', () => {

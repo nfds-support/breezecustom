@@ -270,3 +270,4 @@ export * from './aiMemoryBlocks';
 export * from './deviceWake';
 
 export * from './orgJobRequests';
+export * from './solutionsHudu';

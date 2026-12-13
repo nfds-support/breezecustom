@@ -170,6 +170,7 @@ export const WORKER_READINESS_MANIFEST: readonly WorkerInitializerClassification
   consumers('cveEnrichmentWorker'),
   consumers('wingetIndexSyncWorker'),
   consumers('vulnerabilityJobs', ['vulnerabilityJobs', 'vulnerabilityMaintenance']),
+  consumers('solutionsHuduSyncWorker'),
   consumers('dnsSyncWorker'),
   consumers('s1SyncWorker'),
   consumers('huntressSyncWorker'),

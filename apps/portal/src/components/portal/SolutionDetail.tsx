@@ -3,7 +3,7 @@ import { withBase } from '../../lib/basePath';
 import { portalApi } from '../../lib/api';
 import { EmptyState, ErrorNotice, PageHeader } from './ui';
 
-const TABS = ['tickets', 'infrastructure', 'billing', 'releases', 'notices'] as const;
+const TABS = ['tickets', 'infrastructure', 'billing', 'docs', 'releases', 'notices'] as const;
 type Tab = typeof TABS[number];
 
 function currentTab(): Tab {
@@ -34,6 +34,7 @@ export function SolutionDetail({ solutionId, solution }: {
       const response = tab === 'tickets' ? await portalApi.getSolutionTickets(solutionId)
         : tab === 'infrastructure' ? await portalApi.getSolutionInfrastructure(solutionId)
         : tab === 'billing' ? await portalApi.getSolutionBilling(solutionId)
+        : tab === 'docs' ? await portalApi.getSolutionDocs(solutionId)
         : tab === 'releases' ? await portalApi.getSolutionReleases(solutionId)
         : await portalApi.getSolutionNotices(solutionId);
       if (cancelled) return;
@@ -49,7 +50,7 @@ export function SolutionDetail({ solutionId, solution }: {
 
   return (
     <div data-testid="portal-solution-detail">
-      <PageHeader title={solution.name} lede={solution.summary ?? 'Tickets, hosts, billing, releases, and notices.'} />
+      <PageHeader title={solution.name} lede={solution.summary ?? 'Tickets, hosts, billing, documentation, releases, and notices.'} />
       {solution.hostingNote ? <p data-testid="portal-solution-hosting">{solution.hostingNote}</p> : null}
       <p data-testid="portal-solution-host-note">{solution.hostNote}</p>
       <div role="tablist" aria-label="Solution sections">
@@ -98,6 +99,21 @@ function SectionBody({ tab, payload, solutionId }: { tab: Tab; payload: unknown;
       <div data-testid="portal-solution-billing">
         <ul>{(body.data?.contracts ?? []).map((contract) => <li key={contract.id}>{contract.name} — {contract.billing === 'not_yet_billing' ? 'not yet billing' : contract.billing}</li>)}</ul>
         <ul>{(body.data?.invoices ?? []).map((invoice) => <li key={invoice.id}><a href={withBase(`/invoices/${invoice.id}`)}>{invoice.invoiceNumber ?? invoice.id}</a> {invoice.status} {invoice.total}</li>)}</ul>
+      </div>
+    );
+  }
+  if (tab === 'docs') {
+    const data = (payload as { data?: Array<{ id: string; title: string; bodyHtml: string; huduUrl: string | null }> }).data ?? [];
+    if (data.length === 0) return <EmptyState title="No documentation yet">Articles appear here after your IT team marks them visible.</EmptyState>;
+    return (
+      <div data-testid="portal-solution-docs">
+        {data.map((article) => (
+          <article key={article.id}>
+            <h2>{article.title}</h2>
+            <div className="quote-rich-text" dangerouslySetInnerHTML={{ __html: article.bodyHtml }} />
+            {article.huduUrl?.startsWith('https://') ? <p><a href={article.huduUrl} rel="noreferrer">Open in Hudu</a></p> : null}
+          </article>
+        ))}
       </div>
     );
   }

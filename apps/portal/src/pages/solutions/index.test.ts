@@ -10,5 +10,6 @@ describe('solutions portal pages', () => {
     expect(detailPage).toContain('redirectToPortalHomeAfterDisabled(Astro)');
     expect(listPage).toContain('portalApi.getSolutions');
     expect(detailPage).toContain('portalApi.getSolution');
+    expect(detailPage).toContain('documentation');
   });
 });

@@ -7,7 +7,7 @@ vi.mock('../db', () => ({
 
 import { encryptedColumnRegistry } from './encryptedColumnRegistry';
 import { TRANSIENT_SECRET_HOLDERS } from './secretRotationTransientHolders';
-import { callsPerFunction, exportedReachers, importingCallers, readSource, schemaFiles } from './__tests__/sourceCensus';
+import { callsPerFunction, exportedReachers, importingCallersForSites, readSource, schemaFiles } from './__tests__/sourceCensus';
 import { SEAL_FUNCTIONS, SEAL_WRAPPERS, type Hold } from './__tests__/encryptedColumnCoverage.manifest';
 
 /**
@@ -116,11 +116,11 @@ describe('encrypted column coverage contract', () => {
 
   it('every exported function reaching a seal call is a listed wrapper, with the exact uses in every file that imports it', () => {
     const files = [...new Set(Object.keys(SEAL_FUNCTIONS).map((site) => site.split('#')[0]!))];
-    const census: Record<string, Record<string, number>> = {};
-    for (const file of files) {
+    const sites = files.flatMap((file) => {
       const direct = new Set(Object.keys(SEAL_FUNCTIONS).filter((s) => s.startsWith(`${file}#`)).map((s) => s.split('#')[1]!));
-      for (const fn of exportedReachers(file, direct)) census[`${file}#${fn}`] = importingCallers(file, fn);
-    }
+      return exportedReachers(file, direct).map((name) => ({ file, name }));
+    });
+    const census = importingCallersForSites(sites);
     const expected = Object.fromEntries(Object.entries(SEAL_WRAPPERS).map(([site, w]) => [site, w.callers]));
     expect(census).toEqual(expected);
   });

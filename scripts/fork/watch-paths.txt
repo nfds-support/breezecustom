@@ -1,0 +1,64 @@
+# Paths this fork has changed, or that a later fork deploy change is likely to
+# touch. The sync script highlights a conflict or an upstream edit on these
+# files. One path or directory prefix per line. Comments and blank lines are ignored.
+#
+# Update this list when the fork edits a new core file.
+
+# Sage accounting provider lists and shared accounting wiring
+apps/api/src/services/accounting/types.ts
+apps/api/src/services/accounting/providerRegistry.ts
+apps/api/src/db/schema/accounting.ts
+apps/api/src/services/aiToolSchemasBilling.ts
+apps/api/src/services/aiToolsAccountingSync.ts
+apps/api/src/services/aiGuardrails.ts
+apps/api/src/services/connectionHealth/sources/accounting.ts
+apps/api/src/services/orgAccountReadinessIntegrations.ts
+apps/api/src/services/integrationStates.ts
+apps/web/src/lib/accountingProviders.ts
+apps/web/src/lib/orgReadiness.ts
+apps/web/src/components/integrations/AccountingConnectionPanel.tsx
+apps/web/src/components/integrations/AccountingFeeSettings.tsx
+
+# Solution portal: ee module plus the small core portal route group
+ee/solutions/
+apps/api/src/extensions/builtinRegistry.ts
+apps/api/src/extensions/tenancyRegistry.ts
+apps/api/package.json
+apps/api/Dockerfile
+apps/api/tsup.config.ts
+docker/Dockerfile.api
+docker/Dockerfile.api.dev
+apps/api/src/db/schema/portal.ts
+apps/api/src/routes/portal/index.ts
+apps/api/src/routes/portal/featureFlags.ts
+apps/api/src/routes/portal/branding.ts
+apps/api/src/routes/portal/solutions.ts
+apps/api/src/routes/portal/solutionTicketAccess.ts
+apps/api/src/services/portal/portalFlags.ts
+apps/api/src/services/orgPortalSettingsService.ts
+apps/api/migrations/2027-02-17-120000-portal-branding-enable-solutions.sql
+apps/portal/src/lib/navItems.ts
+apps/portal/src/lib/visibilityGate.ts
+apps/portal/src/lib/api.ts
+apps/portal/src/lib/protectedPaths.ts
+apps/portal/src/pages/solutions/
+apps/portal/src/components/portal/
+packages/shared/src/validators/portal.ts
+packages/extension-sdk/src/manifest.ts
+apps/web/src/components/settings/OrgPortalSettingsEditor.tsx
+apps/web/src/components/settings/OrgPortalPreviewPanel.tsx
+
+# Enable flags, compose, lockfile
+.env.example
+deploy/.env.example
+docker-compose.yml
+docker-compose.dev.yml
+docker-compose.override.yml.dev
+deploy/docker-compose.prod.yml
+pnpm-lock.yaml
+.github/workflows/ci.yml
+.github/workflows/release.yml
+
+# Image identity. Production must run images built from this fork.
+scripts/prod/deploy.sh
+scripts/guided-setup.sh

@@ -180,10 +180,14 @@ export function exportedReachers(file: string, direct: ReadonlySet<string>): str
   return segments.filter((s) => s.exported && reaching.has(s.name)).map((s) => s.name).sort();
 }
 
-function resolvesTo(fromFile: string, specifier: string, targets: ReadonlySet<string>): boolean {
-  if (!specifier.startsWith('.')) return false;
+function resolveCandidates(fromFile: string, specifier: string): string[] {
+  if (!specifier.startsWith('.')) return [];
   const base = normalize(join(dirname(fromFile), specifier)).replace(/\.(js|ts|tsx|mjs)$/, '');
-  return [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`].some((candidate) => targets.has(candidate));
+  return [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`];
+}
+
+function resolvesTo(fromFile: string, specifier: string, targets: ReadonlySet<string>): boolean {
+  return resolveCandidates(fromFile, specifier).some((candidate) => targets.has(candidate));
 }
 
 const reexportCache = new Map<string, Array<{ file: string; specifier: string }>>();
@@ -206,6 +210,70 @@ function moduleAliases(file: string, files: readonly string[]): Set<string> {
   return aliases;
 }
 
+interface FileImports {
+  text: string;
+  body: string;
+  imports: Array<{ specifier: string; localsByName: Map<string, string[]>; namespaces: string[] }>;
+}
+
+const importCache = new Map<string, FileImports>();
+
+function parsedImports(rel: string): FileImports {
+  let parsed = importCache.get(rel);
+  if (parsed) return parsed;
+  const text = readSource(rel);
+  const imports: FileImports['imports'] = [];
+  for (const m of text.matchAll(/import\s+(type\s+)?([\s\S]*?)\s+from\s+['"]([^'"]+)['"]/g)) {
+    if (m[1]) continue;
+    const clause = m[2]!;
+    const localsByName = new Map<string, string[]>();
+    const named = clause.match(/\{([\s\S]*)\}/);
+    for (const item of named?.[1]?.split(',') ?? []) {
+      const [imported, local] = item.trim().replace(/^type\s+/, '').split(/\s+as\s+/).map((x) => x.trim());
+      if (!imported) continue;
+      const locals = localsByName.get(imported) ?? [];
+      locals.push(local ?? imported);
+      localsByName.set(imported, locals);
+    }
+    const ns = clause.match(/\*\s+as\s+(\w+)/);
+    imports.push({ specifier: m[3]!, localsByName, namespaces: ns ? [ns[1]!] : [] });
+  }
+  parsed = {
+    text,
+    body: blankComments(text).split('\n').filter((line) => !/^\s*import\s/.test(line)).join('\n'),
+    imports,
+  };
+  importCache.set(rel, parsed);
+  return parsed;
+}
+
+function usesOf(body: string, locals: readonly string[], namespaces: readonly string[], name: string): number {
+  let count = 0;
+  for (const local of locals) count += [...body.matchAll(new RegExp(`(?<![\\w.$'"])${local}\\b(?!\\s*:)`, 'g'))].length;
+  for (const ns of namespaces) count += [...body.matchAll(new RegExp(`(?<![\\w.$])${ns}\\.${name}\\b`, 'g'))].length;
+  return count;
+}
+
+function callersFromParsed(file: string, name: string, files: readonly string[], targets: ReadonlySet<string>): Record<string, number> {
+  const callers: Record<string, number> = {};
+  for (const caller of files) {
+    if (caller === file) continue;
+    const parsed = parsedImports(caller);
+    if (!parsed.text.includes(name)) continue;
+    const locals: string[] = [];
+    const namespaces: string[] = [];
+    for (const entry of parsed.imports) {
+      if (!resolvesTo(caller, entry.specifier, targets)) continue;
+      locals.push(...(entry.localsByName.get(name) ?? []));
+      namespaces.push(...entry.namespaces);
+    }
+    if (locals.length === 0 && namespaces.length === 0) continue;
+    const count = usesOf(parsed.body, locals, namespaces, name);
+    if (count > 0) callers[caller] = count;
+  }
+  return callers;
+}
+
 /**
  * Files other than `file` that import `name` from it (or from a file that
  * re-exports it) and use it, with the exact number of uses (calls, or passing
@@ -213,33 +281,65 @@ function moduleAliases(file: string, files: readonly string[]): Set<string> {
  * imports are followed; type-only imports are not uses.
  */
 export function importingCallers(file: string, name: string, files: readonly string[] = sourceFiles()): Record<string, number> {
-  const targets = moduleAliases(file, files);
-  const callers: Record<string, number> = {};
+  return callersFromParsed(file, name, files, moduleAliases(file, files));
+}
+
+/**
+ * Same census as calling `importingCallers` for every site, but each source
+ * file is parsed once. The coverage contract walks every seal wrapper; doing
+ * that as repeated full-tree scans exceeded Vitest's default 5 s on a loaded
+ * Test API shard.
+ */
+export function importingCallersForSites(
+  sites: readonly { file: string; name: string }[],
+  files: readonly string[] = sourceFiles(),
+): Record<string, Record<string, number>> {
+  const namesByFile = new Map<string, Set<string>>();
+  const census: Record<string, Record<string, number>> = {};
+  for (const site of sites) {
+    const names = namesByFile.get(site.file) ?? new Set<string>();
+    names.add(site.name);
+    namesByFile.set(site.file, names);
+    census[`${site.file}#${site.name}`] = {};
+  }
+
+  const siteFilesByModule = new Map<string, string[]>();
+  for (const file of namesByFile.keys()) {
+    for (const alias of moduleAliases(file, files)) {
+      const owners = siteFilesByModule.get(alias) ?? [];
+      owners.push(file);
+      siteFilesByModule.set(alias, owners);
+    }
+  }
+
   for (const caller of files) {
-    if (caller === file) continue;
-    const text = readSource(caller);
-    if (!text.includes(name)) continue;
-    const locals: string[] = [];
-    const namespaces: string[] = [];
-    for (const m of text.matchAll(/import\s+(type\s+)?([\s\S]*?)\s+from\s+['"]([^'"]+)['"]/g)) {
-      if (m[1] || !resolvesTo(caller, m[3]!, targets)) continue;
-      const clause = m[2]!;
-      const ns = clause.match(/\*\s+as\s+(\w+)/);
-      if (ns) namespaces.push(ns[1]!);
-      const named = clause.match(/\{([\s\S]*)\}/);
-      for (const item of named?.[1]?.split(',') ?? []) {
-        const [imported, local] = item.trim().replace(/^type\s+/, '').split(/\s+as\s+/).map((x) => x.trim());
-        if (imported === name) locals.push(local ?? imported);
+    const parsed = parsedImports(caller);
+    const matched = new Map<string, { locals: string[]; namespaces: string[]; name: string }>();
+    for (const entry of parsed.imports) {
+      const owners = new Set<string>();
+      for (const candidate of resolveCandidates(caller, entry.specifier)) {
+        for (const owner of siteFilesByModule.get(candidate) ?? []) owners.add(owner);
+      }
+      for (const owner of owners) {
+        if (caller === owner) continue;
+        for (const name of namesByFile.get(owner) ?? []) {
+          if (!parsed.text.includes(name)) continue;
+          const locals = entry.localsByName.get(name) ?? [];
+          if (locals.length === 0 && entry.namespaces.length === 0) continue;
+          const key = `${owner}#${name}`;
+          const current = matched.get(key) ?? { locals: [], namespaces: [], name };
+          current.locals.push(...locals);
+          current.namespaces.push(...entry.namespaces);
+          matched.set(key, current);
+        }
       }
     }
-    if (locals.length === 0 && namespaces.length === 0) continue;
-    const body = blankComments(text).split('\n').filter((line) => !/^\s*import\s/.test(line)).join('\n');
-    let count = 0;
-    for (const local of locals) count += [...body.matchAll(new RegExp(`(?<![\\w.$'"])${local}\\b(?!\\s*:)`, 'g'))].length;
-    for (const ns of namespaces) count += [...body.matchAll(new RegExp(`(?<![\\w.$])${ns}\\.${name}\\b`, 'g'))].length;
-    if (count > 0) callers[caller] = count;
+    for (const [key, hit] of matched) {
+      const count = usesOf(parsed.body, hit.locals, hit.namespaces, hit.name);
+      if (count > 0) census[key]![caller] = count;
+    }
   }
-  return callers;
+  return census;
 }
 
 /** Non-test files that declare a Drizzle table, found by content rather than by path. */

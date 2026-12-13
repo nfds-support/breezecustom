@@ -197,6 +197,7 @@ brandingRoutes.get('/branding', async (c) => {
       enableService: portalBranding.enableService,
       enableDocuments: portalBranding.enableDocuments,
       enableSolutions: portalBranding.enableSolutions,
+      enableRoadmap: portalBranding.enableRoadmap,
       enableLifecycle: portalBranding.enableLifecycle,
       enableHardwareHealth: portalBranding.enableHardwareHealth,
       enableHardwareInventory: portalBranding.enableHardwareInventory,

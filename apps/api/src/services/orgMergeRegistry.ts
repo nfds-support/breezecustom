@@ -1316,6 +1316,10 @@ const REPOINT_TABLES: readonly string[] = [
   "report_runs",
   "report_schedule_recipients",
   // "reports" is SPECIAL (custom) — see its note there.
+  "roadmap_cards",
+  "roadmap_review_cards",
+  "roadmap_review_runs",
+  "roadmap_reviews",
   "restore_jobs",
   "roles",
   "s1_actions",

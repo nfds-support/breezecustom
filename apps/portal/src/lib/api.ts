@@ -1003,6 +1003,7 @@ export interface BrandingConfig {
   enableService?: boolean;
   enableDocuments?: boolean;
   enableSolutions?: boolean;
+  enableRoadmap?: boolean;
   enableLifecycle?: boolean;
   enableHardwareHealth?: boolean;
   enableHardwareInventory?: boolean;
@@ -1883,6 +1884,9 @@ export const portalApi = {
     config: ApiRequestConfig = {},
   ): Promise<ApiResponse<PortalDocumentsDto>> =>
     apiGet<PortalDocumentsDto>('/portal/documents', config),
+
+  getRoadmap: (config: ApiRequestConfig = {}) =>
+    apiGet<{ data: import('../components/portal/RoadmapBoard').PortalRoadmap }>('/portal/roadmap', config),
 
   getSolutions: (config: ApiRequestConfig = {}) =>
     apiGet<{ data: Array<{ id: string; name: string; summary?: string | null; hostingNote?: string | null }> }>('/portal/solutions', config),

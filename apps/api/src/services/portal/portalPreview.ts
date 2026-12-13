@@ -154,6 +154,14 @@ const RUNNERS: Partial<Record<PortalSectionKey, Runner>> = {
   documents: async ({ orgId, timezone, now }) => ({
     data: await documentsForOrg(orgId, { timezone, now }),
   }),
+  roadmap: async ({ orgId }) => {
+    const rows = await db.execute(sql`
+      SELECT title AS name, column_key AS status FROM roadmap_cards
+       WHERE org_id = ${orgId}::uuid AND portal_visible = true
+       ORDER BY sort_order, title
+    `);
+    return { data: { data: Array.isArray(rows) ? rows : [] } };
+  },
   solutions: async ({ orgId }) => {
     const rows = await db.execute(sql`
       SELECT id, name, status FROM solutions_solutions

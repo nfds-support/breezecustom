@@ -176,6 +176,7 @@ export * from './trustPages';
 export * from './trustPageTemplates';
 export * from './trustSigningKeys';
 export * from './orgKeyDates';
+export * from './roadmap';
 export * from './quotes';
 export * from './contractDocuments';
 export * from './clientAi';

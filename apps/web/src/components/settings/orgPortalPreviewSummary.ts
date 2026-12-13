@@ -243,7 +243,8 @@ export function summarizeSection(key: string, data: unknown, t: Translate): Prev
     case 'documents':
     case 'service':
     case 'reports':
-    case 'solutions': return summarizeList(key, data);
+    case 'solutions':
+    case 'roadmap': return summarizeList(key, data);
     default: return [];
   }
 }

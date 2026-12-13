@@ -892,6 +892,10 @@ describe('TICKET_ORG_DENORMALIZED_TABLES completeness (#5783)', () => {
     // in the source org, so re-stamping org_id would trade one 23503 for
     // another. Drafts are ephemeral by design (db/schema/ticketDrafts.ts).
     'ticket_drafts',
+    // roadmap_cards: the card belongs to the source org and its quote link
+    // is a composite FK on that org. moveTicketOrg and the device mover
+    // detach ticket_id rather than restamping the card.
+    'roadmap_cards',
   ]);
 
   it('every table with both ticket_id and org_id is rewritten or documented as exempt', () => {

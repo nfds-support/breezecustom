@@ -990,6 +990,10 @@ const CORE_ORG_CASCADE_DELETE_ORDER: ReadonlyArray<string> = Object.freeze([
   // partner sweep (partner_id column).
   'report_series_org_targets',
   'reports',
+  'roadmap_cards',
+  'roadmap_review_cards',
+  'roadmap_review_runs',
+  'roadmap_reviews',
   'restore_jobs',
   'roles',
   's1_actions',

@@ -72,6 +72,7 @@ describe('portal section gate table (#9350)', () => {
     supportUsage: ['tickets:read', 'contracts:read'],
     documents: ['documents:read'],
     solutions: ['tickets:read'],
+    roadmap: ['quotes:read'],
     ticketUsage: ['tickets:read'],
   };
 

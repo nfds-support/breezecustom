@@ -58,6 +58,7 @@ export const PORTAL_SETTINGS_DEFAULTS = {
   enableService: false,
   enableDocuments: false,
   enableSolutions: false,
+  enableRoadmap: false,
   enableLifecycle: false,
   enableHardwareHealth: false,
   enableHardwareInventory: false,
@@ -96,6 +97,7 @@ export type PortalSettingsRow = {
   enableService: boolean;
   enableDocuments: boolean;
   enableSolutions: boolean;
+  enableRoadmap: boolean;
   enableLifecycle: boolean;
   enableHardwareHealth: boolean;
   enableHardwareInventory: boolean;
@@ -142,6 +144,7 @@ export const portalSettingsColumns = () => ({
   enableService: portalBranding.enableService,
   enableDocuments: portalBranding.enableDocuments,
   enableSolutions: portalBranding.enableSolutions,
+  enableRoadmap: portalBranding.enableRoadmap,
   enableLifecycle: portalBranding.enableLifecycle,
   enableHardwareHealth: portalBranding.enableHardwareHealth,
   enableHardwareInventory: portalBranding.enableHardwareInventory,
@@ -183,6 +186,7 @@ export function toPortalSettingsResponse(orgId: string, row?: PortalSettingsRow)
     enableService: row.enableService,
     enableDocuments: row.enableDocuments,
     enableSolutions: row.enableSolutions,
+    enableRoadmap: row.enableRoadmap,
     enableLifecycle: row.enableLifecycle,
     enableHardwareHealth: row.enableHardwareHealth,
     enableHardwareInventory: row.enableHardwareInventory,
@@ -378,6 +382,7 @@ export async function applyOrgPortalSettings(
         enableService: row.enableService,
         enableDocuments: row.enableDocuments,
         enableSolutions: row.enableSolutions,
+        enableRoadmap: row.enableRoadmap,
         enableLifecycle: row.enableLifecycle,
         enableHardwareHealth: row.enableHardwareHealth,
         enableHardwareInventory: row.enableHardwareInventory,

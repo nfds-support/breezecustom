@@ -2405,6 +2405,10 @@
         "enableHourBlock": {
           "label": "Heures de soutien",
           "description": "Affiche les heures prépayées du forfait utilisées et restantes dans la section Utilisation du soutien du client. Nécessite Utilisation du soutien. Non activé lorsque vous activez toute la visibilité."
+        },
+        "enableRoadmap": {
+          "label": "Feuille de route",
+          "description": "Affiche les cartes publiées et les revues trimestrielles à tous les utilisateurs du portail de cette organisation. Les brouillons restent avec votre équipe."
         }
       }
     },

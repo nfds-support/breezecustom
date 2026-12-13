@@ -43,6 +43,7 @@
       "billing": "Contratos e faturamento",
       "service": "Serviço",
       "documents": "Documentos",
+      "roadmap": "Roteiro",
       "trust": "Central de Confiança",
       "activity": "Atividade"
     },
@@ -658,6 +659,63 @@
         "updated": "Documento atualizado",
         "deleted": "Documento excluído"
       }
+    },
+    "roadmap": {
+      "title": "Roteiro",
+      "subtitle": "Um quadro para esta organização. Mova um cartão com o controle de coluna.",
+      "loading": "Carregando o roteiro…",
+      "newCard": "Novo cartão",
+      "emptyColumn": "Nenhum cartão nesta coluna.",
+      "draft": "Rascunho interno",
+      "save": "Salvar cartão",
+      "close": "Fechar",
+      "delete": "Excluir cartão",
+      "openQuote": "Abrir proposta",
+      "draftQuote": "Proposta em rascunho. O cliente não a vê.",
+      "offerImplemented": "A proposta vinculada foi aceita. Mova este cartão para Implementado.",
+      "reviews": "Revisões trimestrais",
+      "noReviews": "Ainda não há revisões trimestrais.",
+      "published": "Publicada",
+      "reviewDraft": "Rascunho",
+      "publish": "Publicar revisão",
+      "saveReview": "Salvar revisão",
+      "columns": {
+        "recommended": "Recomendado",
+        "q1": "T1",
+        "q2": "T2",
+        "q3": "T3",
+        "q4": "T4",
+        "implemented": "Implementado"
+      },
+      "fields": {
+        "title": "Título",
+        "body": "Detalhes",
+        "column": "Coluna",
+        "sortOrder": "Ordem",
+        "amount": "Valor",
+        "currency": "Moeda",
+        "portalVisible": "Visível no portal",
+        "quote": "Proposta",
+        "ticket": "Chamado",
+        "solution": "Solução",
+        "none": "Nenhum",
+        "year": "Ano civil",
+        "quarter": "Trimestre",
+        "narrative": "Texto",
+        "citedCards": "Cartões citados",
+        "citedRuns": "Execuções de relatório citadas"
+      },
+      "errors": {
+        "load": "Não foi possível carregar o roteiro.",
+        "save": "Não foi possível salvar o roteiro."
+      },
+      "toasts": {
+        "saved": "Cartão salvo",
+        "implemented": "Cartão movido para Implementado",
+        "deleted": "Cartão excluído",
+        "reviewSaved": "Revisão salva",
+        "published": "Revisão publicada"
+      }
     }
   },
   "orgBoard": {
@@ -681,9 +739,18 @@
       "restore": "Restaurar",
       "restoring": "Restaurando…"
     },
-    "rowMenu": { "label": "Ações para {{name}}" },
-    "search": { "label": "Buscar organizações, contatos e e-mails" },
-    "lens": { "label": "Visão", "setup": "Configuração", "account": "Conta", "both": "Ambas" },
+    "rowMenu": {
+      "label": "Ações para {{name}}"
+    },
+    "search": {
+      "label": "Buscar organizações, contatos e e-mails"
+    },
+    "lens": {
+      "label": "Visão",
+      "setup": "Configuração",
+      "account": "Conta",
+      "both": "Ambas"
+    },
     "filters": {
       "label": "Filtrar",
       "all": "Todas",
@@ -694,8 +761,20 @@
       "archived": "Arquivadas",
       "unlinked": "Sem vínculo"
     },
-    "sort": { "label": "Ordenar", "manual": "Ordem manual", "name": "De A a Z", "tickets": "Chamados abertos" },
-    "columns": { "organization": "Organização", "setup": "Configuração", "account": "Dados da conta", "tickets": "Chamados abertos", "actions": "Ações da linha", "integrations": "Integrações" },
+    "sort": {
+      "label": "Ordenar",
+      "manual": "Ordem manual",
+      "name": "De A a Z",
+      "tickets": "Chamados abertos"
+    },
+    "columns": {
+      "organization": "Organização",
+      "setup": "Configuração",
+      "account": "Dados da conta",
+      "tickets": "Chamados abertos",
+      "actions": "Ações da linha",
+      "integrations": "Integrações"
+    },
     "band": {
       "label": "Prontidão das contas",
       "all": "Contas",
@@ -742,8 +821,17 @@
       "backup": "Abrir o backup de {{orgName}}"
     },
     "integrations": {
-      "system": { "psa": "PSA", "dns_filter": "Filtro DNS" },
-      "state": { "linked": "Vinculado", "pending": "Pendente", "error": "Requer atenção", "identity": "Somente identidade", "not_linked": "Não vinculado" },
+      "system": {
+        "psa": "PSA",
+        "dns_filter": "Filtro DNS"
+      },
+      "state": {
+        "linked": "Vinculado",
+        "pending": "Pendente",
+        "error": "Requer atenção",
+        "identity": "Somente identidade",
+        "not_linked": "Não vinculado"
+      },
       "reason": {
         "suggested_match": "Correspondência sugerida, ainda não confirmada",
         "sync_error": "Falha na última sincronização",
@@ -772,7 +860,11 @@
         "openSettings": "Abrir as configurações do {{system}}"
       }
     },
-    "tickets": { "open": "{{count}} abertos", "awaiting": "{{count}} aguardando o cliente", "sla": "{{count}} SLA violados" },
+    "tickets": {
+      "open": "{{count}} abertos",
+      "awaiting": "{{count}} aguardando o cliente",
+      "sla": "{{count}} SLA violados"
+    },
     "meta": {
       "workspace": "Espaço de trabalho",
       "devices_one": "{{count}} dispositivo",

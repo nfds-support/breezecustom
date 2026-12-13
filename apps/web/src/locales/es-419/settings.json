@@ -2405,6 +2405,10 @@
         "enableHourBlock": {
           "label": "Horas de soporte",
           "description": "Muestra las horas prepagadas del bloque usadas y restantes dentro de la sección de uso de soporte del cliente. Requiere Uso de soporte. No se activa al habilitar toda la visibilidad."
+        },
+        "enableRoadmap": {
+          "label": "Hoja de ruta",
+          "description": "Muestra las tarjetas publicadas y las revisiones trimestrales a todos los usuarios del portal de esta organización. Los borradores se quedan con su equipo."
         }
       }
     },

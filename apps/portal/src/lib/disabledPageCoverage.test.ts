@@ -48,6 +48,7 @@ const GATED_API_METHODS: Record<string, string> = {
   getSolution: 'PORTAL_SOLUTIONS_DISABLED',
   getSolutionTickets: 'PORTAL_SOLUTIONS_DISABLED',
   getSolutionTicket: 'PORTAL_SOLUTIONS_DISABLED',
+  getRoadmap: 'PORTAL_ROADMAP_DISABLED',
   getSoftwareSummary: 'PORTAL_SOFTWARE_INVENTORY_DISABLED',
   getDeviceSoftware: 'PORTAL_SOFTWARE_INVENTORY_DISABLED',
   getPatchSummary: 'PORTAL_PATCH_DETAIL_DISABLED',

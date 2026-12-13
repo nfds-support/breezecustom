@@ -58,6 +58,8 @@ export const portalBranding = pgTable('portal_branding', {
   enableService: boolean('enable_service').notNull().default(false),
   enableDocuments: boolean('enable_documents').notNull().default(false),
   enableSolutions: boolean('enable_solutions').notNull().default(false),
+  // Organization roadmap. Fail-closed, default off, inside Enable all.
+  enableRoadmap: boolean('enable_roadmap').notNull().default(false),
   // Portal Hardware Lifecycle (#5719): required alongside enableReports so an
   // MSP can turn on generic report self-service before exposing the
   // replacement plan, which names specific machines.

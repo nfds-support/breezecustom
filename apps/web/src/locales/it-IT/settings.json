@@ -2405,6 +2405,10 @@
         "enableHourBlock": {
           "label": "Ore di assistenza",
           "description": "Mostra le ore prepagate del pacchetto utilizzate e rimanenti nella sezione Utilizzo assistenza del cliente. Richiede Utilizzo assistenza. Non viene attivato abilitando tutta la visibilità."
+        },
+        "enableRoadmap": {
+          "label": "Piano",
+          "description": "Mostra le schede pubblicate e le revisioni trimestrali a tutti gli utenti del portale di questa organizzazione. Le bozze restano al team."
         }
       }
     },

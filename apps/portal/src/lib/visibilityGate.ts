@@ -24,6 +24,7 @@ export const PORTAL_DISABLED_CODES = [
   'PORTAL_SERVICE_DISABLED',
   'PORTAL_DOCUMENTS_DISABLED',
   'PORTAL_SOLUTIONS_DISABLED',
+  'PORTAL_ROADMAP_DISABLED',
   'PORTAL_LIFECYCLE_DISABLED',
   // Portal advanced visibility W01 (#7731): hardware health, strict fail-closed.
   'PORTAL_HARDWARE_HEALTH_DISABLED',
@@ -57,6 +58,7 @@ export const PORTAL_GATED_PAGES = [
   '/service',
   '/documents',
   '/solutions',
+  '/roadmap',
   '/reports/lifecycle',
 ] as const;
 

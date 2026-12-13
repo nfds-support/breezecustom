@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { slugFromName } from './slug';
 
 export type SolutionsDb = {
   execute: (query: unknown) => Promise<unknown>;
@@ -65,12 +66,21 @@ export function createSolutionsRoutes(db: SolutionsDb) {
     const orgId = requireOrg(c);
     if (!orgId) return c.json({ error: 'Organization is required' }, 400);
     const body = await c.req.json().catch(() => null) as { name?: string; slug?: string; summary?: string; hostingNote?: string } | null;
-    if (!body?.name?.trim() || !body.slug?.trim()) return c.json({ error: 'Name and slug are required' }, 400);
+    const name = body?.name?.trim() ?? '';
+    if (!name) return c.json({ error: 'Name is required' }, 400);
+    const slug = body?.slug?.trim() || slugFromName(name);
+    if (!slug) return c.json({ error: 'Slug is required' }, 400);
     const partner = rowsOf(await db.execute(sql`SELECT partner_id AS "partnerId" FROM organizations WHERE id = ${orgId}::uuid LIMIT 1`))[0];
     if (!partner) return c.json({ error: 'Organization not found' }, 404);
+    const existing = rowsOf(await db.execute(sql`
+      SELECT id FROM solutions_solutions
+       WHERE org_id = ${orgId}::uuid AND slug = ${slug}
+       LIMIT 1
+    `))[0];
+    if (existing) return c.json({ error: 'A solution with that slug already exists' }, 409);
     const inserted = rowsOf(await db.execute(sql`
       INSERT INTO solutions_solutions (org_id, partner_id, name, slug, summary, hosting_note)
-      VALUES (${orgId}::uuid, ${String(partner.partnerId)}::uuid, ${body.name.trim()}, ${body.slug.trim()}, ${body.summary ?? null}, ${body.hostingNote ?? null})
+      VALUES (${orgId}::uuid, ${String(partner.partnerId)}::uuid, ${name}, ${slug}, ${body?.summary ?? null}, ${body?.hostingNote ?? null})
       RETURNING id, name, slug, status
     `));
     return c.json({ data: inserted[0] }, 201);

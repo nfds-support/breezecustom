@@ -3,6 +3,7 @@ import {
   type ExtensionHostApiV1,
   type ExtensionPageContextV1,
 } from '@breeze/extension-web-sdk';
+import { slugFromName } from '../slug';
 
 const STYLES = `
 :host { display: block; font-family: system-ui, sans-serif; }
@@ -180,25 +181,40 @@ export class SolutionsPage extends HTMLElement {
 
   async #create(name: HTMLInputElement, slug: HTMLInputElement, hosting: HTMLInputElement): Promise<void> {
     if (!this.#context) return;
+    const trimmedName = name.value.trim();
+    const slugValue = slug.value.trim() || slugFromName(trimmedName);
     await this.#mutate(`/api/v1/ext/solutions/solutions?orgId=${encodeURIComponent(this.#context.organizationId)}`, 'POST', {
-      name: name.value,
-      slug: slug.value,
+      name: trimmedName,
+      slug: slugValue,
       hostingNote: hosting.value,
     });
   }
 
-  async #mutate(path: string, method: string, body: unknown): Promise<void> {
+  async #mutate(path: string, method: string, payload: unknown): Promise<void> {
     if (!this.#hostApi) return;
     const res = await this.#hostApi.fetch(path, {
       method,
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify(payload),
     });
     if (!res.ok) {
-      this.#renderMessage('That change could not be saved.');
+      const failure = await res.json().catch(() => null) as { error?: string } | null;
+      this.#showSaveError(failure?.error?.trim() || 'That change could not be saved.');
       return;
     }
     await this.#load();
+  }
+
+  #showSaveError(message: string): void {
+    const existing = this.#root.querySelector('[data-save-error]');
+    if (existing) {
+      existing.textContent = message;
+      return;
+    }
+    const note = this.#el('p', message);
+    note.setAttribute('data-save-error', 'true');
+    note.className = 'note';
+    this.#root.append(note);
   }
 
   #section(title: string, rows: Array<Record<string, unknown>> | undefined, keys: string[]): void {

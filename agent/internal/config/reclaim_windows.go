@@ -42,14 +42,24 @@ var (
 const reclaimOwnerSDDL = `O:SYG:SY`
 
 var (
-	procNetUserGetLocalGroups = windows.NewLazySystemDLL("netapi32.dll").NewProc("NetUserGetLocalGroups")
-	procNetUserModalsGet      = windows.NewLazySystemDLL("netapi32.dll").NewProc("NetUserModalsGet")
+	procNetUserGetLocalGroups   = windows.NewLazySystemDLL("netapi32.dll").NewProc("NetUserGetLocalGroups")
+	procNetUserModalsGet        = windows.NewLazySystemDLL("netapi32.dll").NewProc("NetUserModalsGet")
+	procNetLocalGroupGetMembers = windows.NewLazySystemDLL("netapi32.dll").NewProc("NetLocalGroupGetMembers")
 )
 
 const (
 	lgIncludeIndirect  = 0x1
 	maxPreferredLength = 0xFFFFFFFF
+	errorMoreData      = 234
+	sidTypeAlias       = 4 // a local group
 )
+
+// localGroupMembersInfo2 is LOCALGROUP_MEMBERS_INFO_2.
+type localGroupMembersInfo2 struct {
+	sid           *windows.SID
+	sidUsage      uint32
+	domainAndName *uint16
+}
 
 // localAccountDomainSID is this machine's account domain SID (the prefix of
 // every local user's SID), or "" if it could not be read.
@@ -73,7 +83,10 @@ var localAccountDomainSID = sync.OnceValue(func() string {
 
 // lookupNeedsNoDomain reports whether a failed lookup of sid is a definite
 // answer: a local account, or any SID that is not a domain account (those
-// resolve on this machine without a domain controller).
+// resolve on this machine without a domain controller). Azure AD SIDs
+// (S-1-12-1) are in that set, but a successful name lookup can still fail
+// later in NetUserGetLocalGroups; adminGroupMember then decides from the
+// local Administrators SID walk.
 func lookupNeedsNoDomain(sid string) bool {
 	if !strings.HasPrefix(sid, "S-1-5-21-") {
 		return true
@@ -88,31 +101,39 @@ func lookupNeedsNoDomain(sid string) bool {
 
 // adminGroupMember reports whether the account sid names is a member of the
 // local Administrators group, directly or through a group (a domain group
-// nested in it). Only user accounts are looked up. A SID that names no
-// account, where that answer needs no domain controller, returns
+// nested in it). Membership is checked first by walking local Administrators
+// members as SIDs, which does not need the owner's domain name. Only then is
+// the account name looked up, so an Azure AD owner (AzureAD\user, SID
+// S-1-12-1-...) can still be confirmed when NetUserGetLocalGroups fails with
+// ERROR_NO_SUCH_DOMAIN. Only user accounts are looked up by name. A SID that
+// names no account, where that answer needs no domain controller, returns
 // errAccountNotFound; other failures return an error (undecided).
 func adminGroupMember(sidString string) (bool, error) {
 	sid, err := windows.StringToSid(sidString)
 	if err != nil {
 		return false, fmt.Errorf("parse owner SID %s: %w", sidString, err)
 	}
+	sidMember, sidErr := localAdministratorsContainSID(sid)
+	if sidErr == nil && sidMember {
+		return true, nil
+	}
+
 	account, domain, use, err := sid.LookupAccount("")
 	if err != nil {
+		var nameErr error
 		if errors.Is(err, windows.ERROR_NONE_MAPPED) && lookupNeedsNoDomain(sidString) {
-			return false, fmt.Errorf("%s: %w", sidString, errAccountNotFound)
+			nameErr = fmt.Errorf("%s: %w", sidString, errAccountNotFound)
+		} else {
+			nameErr = fmt.Errorf("look up owner %s: %w", sidString, err)
 		}
-		return false, fmt.Errorf("look up owner %s: %w", sidString, err)
+		return decideAdminGroupMember(sidString, sidMember, sidErr, false, nameErr)
 	}
 	if use != windows.SidTypeUser {
 		return false, nil
 	}
-	admins, err := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid)
+	adminsName, err := administratorsGroupName()
 	if err != nil {
-		return false, err
-	}
-	adminsName, _, _, err := admins.LookupAccount("")
-	if err != nil {
-		return false, fmt.Errorf("look up the Administrators group name: %w", err)
+		return decideAdminGroupMember(sidString, sidMember, sidErr, false, err)
 	}
 	user16, err := windows.UTF16PtrFromString(domain + `\` + account)
 	if err != nil {
@@ -126,16 +147,108 @@ func adminGroupMember(sidString string) (bool, error) {
 		defer func() { _ = windows.NetApiBufferFree(buf) }()
 	}
 	if r != 0 {
-		return false, fmt.Errorf("list local groups of %s\\%s: %w", domain, account, syscall.Errno(r))
+		nameErr := fmt.Errorf("list local groups of %s\\%s: %w", domain, account, syscall.Errno(r))
+		return decideAdminGroupMember(sidString, sidMember, sidErr, false, nameErr)
 	}
 	// LOCALGROUP_USERS_INFO_0 is a single LPWSTR.
 	names := unsafe.Slice((**uint16)(unsafe.Pointer(buf)), read)
 	for _, n := range names {
 		if strings.EqualFold(windows.UTF16PtrToString(n), adminsName) {
-			return true, nil
+			return decideAdminGroupMember(sidString, sidMember, sidErr, true, nil)
 		}
 	}
-	return false, nil
+	return decideAdminGroupMember(sidString, sidMember, sidErr, false, nil)
+}
+
+func administratorsGroupName() (string, error) {
+	admins, err := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid)
+	if err != nil {
+		return "", err
+	}
+	adminsName, _, _, err := admins.LookupAccount("")
+	if err != nil {
+		return "", fmt.Errorf("look up the Administrators group name: %w", err)
+	}
+	return adminsName, nil
+}
+
+// localAdministratorsContainSID reports whether want is a member of the local
+// Administrators group, directly or through a nested local group. Members are
+// compared by SID, so an Azure AD account does not need AzureAD to be a
+// reachable domain name.
+func localAdministratorsContainSID(want *windows.SID) (bool, error) {
+	adminsName, err := administratorsGroupName()
+	if err != nil {
+		return false, err
+	}
+	return localGroupContainsSID(adminsName, want, map[string]bool{})
+}
+
+func localGroupContainsSID(groupName string, want *windows.SID, seen map[string]bool) (bool, error) {
+	key := strings.ToLower(groupName)
+	if seen[key] {
+		return false, nil
+	}
+	seen[key] = true
+
+	group16, err := windows.UTF16PtrFromString(groupName)
+	if err != nil {
+		return false, err
+	}
+	wantSID := want.String()
+	var resume uintptr
+	for {
+		var buf *byte
+		var read, total uint32
+		r, _, _ := procNetLocalGroupGetMembers.Call(
+			0,
+			uintptr(unsafe.Pointer(group16)),
+			2,
+			uintptr(unsafe.Pointer(&buf)),
+			maxPreferredLength,
+			uintptr(unsafe.Pointer(&read)),
+			uintptr(unsafe.Pointer(&total)),
+			uintptr(unsafe.Pointer(&resume)),
+		)
+		if buf != nil {
+			members := unsafe.Slice((*localGroupMembersInfo2)(unsafe.Pointer(buf)), read)
+			for _, member := range members {
+				if member.sid != nil && member.sid.String() == wantSID {
+					_ = windows.NetApiBufferFree(buf)
+					return true, nil
+				}
+			}
+			var nested []string
+			for _, member := range members {
+				if member.sidUsage != sidTypeAlias || member.domainAndName == nil {
+					continue
+				}
+				name := windows.UTF16PtrToString(member.domainAndName)
+				if i := strings.LastIndex(name, `\`); i >= 0 {
+					name = name[i+1:]
+				}
+				if name != "" {
+					nested = append(nested, name)
+				}
+			}
+			_ = windows.NetApiBufferFree(buf)
+			for _, name := range nested {
+				ok, err := localGroupContainsSID(name, want, seen)
+				if err != nil {
+					return false, err
+				}
+				if ok {
+					return true, nil
+				}
+			}
+		}
+		if r == 0 {
+			return false, nil
+		}
+		if r != errorMoreData {
+			return false, fmt.Errorf("list members of local group %s: %w", groupName, syscall.Errno(r))
+		}
+	}
 }
 
 // The data dir is inside the config dir on Windows.

@@ -56,6 +56,7 @@ export const SEAL_FUNCTIONS: Record<string, { calls: number; holds: Hold[] }> = 
   'apps/api/src/services/notificationChannelSecrets.ts#encryptValue': { calls: 1, holds: ['notification_channel_configs.config', 'webhooks.headers'] },
   'apps/api/src/services/partnerStripe.ts#savePartnerStripeKey': { calls: 1, holds: ['stripe_connect_accounts.api_key'] },
   'apps/api/src/services/pax8SyncService.ts#persistTokenCache': { calls: 1, holds: ['pax8_integrations.access_token_encrypted'] },
+  'apps/api/src/services/voipmsSyncService.ts#sealVoipmsSecret': { calls: 1, holds: ['voipms_integrations.api_username_encrypted', 'voipms_integrations.api_password_encrypted'] },
   'apps/api/src/services/pendingRegistration.ts#encryptRecordBody': { calls: 1, holds: ['transient:redis:pending-reg'] },
   'apps/api/src/services/psa/credentials.ts#encryptCredentials': { calls: 1, holds: ['psa_connections.credentials'] },
   'apps/api/src/services/quickSupportCode.ts#sealSupportCode': { calls: 1, holds: ['support_sessions.code_encrypted'] },
@@ -153,4 +154,6 @@ export const SEAL_WRAPPERS: Record<string, { holds: Hold[]; callers: Record<stri
   'ee/workspace/src/services/credentialService.ts#createCredentialService': { holds: ['workspace_sources.credential_enc'], callers: { 'ee/workspace/src/index.ts': 1, 'ee/workspace/src/routes/agent.ts': 1, 'ee/workspace/src/routes/sources.ts': 2 } },
   'ee/solutions/src/huduRoutes.ts#createHuduRoutes': { holds: ['solutions_hudu_connections.api_key_encrypted'], callers: { 'ee/solutions/src/index.ts': 1 } },
   'ee/solutions/src/huduRoutes.ts#sealHuduApiKey': { holds: ['solutions_hudu_connections.api_key_encrypted'], callers: {} },
+  'apps/api/src/services/voipmsSyncService.ts#sealVoipmsSecret': { holds: ['voipms_integrations.api_username_encrypted', 'voipms_integrations.api_password_encrypted'], callers: {} },
+  'apps/api/src/services/voipmsSyncService.ts#saveVoipmsIntegration': { holds: ['voipms_integrations.api_username_encrypted', 'voipms_integrations.api_password_encrypted'], callers: { 'apps/api/src/routes/voipms.ts': 2 } },
 };

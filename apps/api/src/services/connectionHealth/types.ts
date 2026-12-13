@@ -7,6 +7,7 @@ export const CONNECTION_SOURCE_KINDS = [
   'huntress',
   'sentinelone',
   'pax8',
+  'voipms',
   'unifi',
   'backup_provider',
   'edr',

@@ -13,6 +13,7 @@ vi.mock('../../../db', async () => {
 import { huntressObservation, huntressSource } from './huntress';
 import { sentinelOneObservation, sentinelOneSource } from './sentinelOne';
 import { pax8Observation, pax8Source } from './pax8';
+import { voipmsObservation, voipmsSource } from './voipms';
 import { unifiObservation, unifiSource } from './unifi';
 import { backupProviderObservation, backupProviderSource } from './backupProvider';
 import { edrObservation, edrSource } from './edr';
@@ -36,6 +37,7 @@ describe('W2 source registrations', () => {
     [huntressSource, 'huntress', 15, ['huntress_integrations'], ['/integrations#huntress']],
     [sentinelOneSource, 'sentinelone', 15, ['s1_integrations'], ['/integrations#sentinelone']],
     [pax8Source, 'pax8', 60, ['pax8_integrations'], ['/integrations#pax8']],
+    [voipmsSource, 'voipms', 60, ['voipms_integrations'], ['/integrations#voipms']],
     [unifiSource, 'unifi', 30, ['unifi_integrations'], ['/integrations#unifi']],
     [backupProviderSource, 'backup_provider', 15, ['backup_provider_connections'], ['/integrations#backup']],
     [edrSource, 'edr', 15, ['edr_connections'], ['/integrations#edr']],
@@ -70,6 +72,7 @@ describe('partner sync sources', () => {
     expect(sentinelOneObservation({ ...row, lastSyncStatus: 'partial' }, NOW)).toMatchObject({ state: 'healthy', displayName: 'SentinelOne', fixHref: '/integrations#sentinelone' });
     expect(pax8Observation({ ...row, lastSyncStatus: 'failed' }, NOW)).toMatchObject({ state: 'broken', displayName: 'Pax8', fixHref: '/integrations#pax8' });
     expect(pax8Observation({ ...row, lastSyncStatus: 'error' }, NOW).state).toBe('unknown');
+    expect(voipmsObservation({ ...row, lastSyncStatus: 'failed' }, NOW)).toMatchObject({ state: 'broken', displayName: 'VoIP.ms', fixHref: '/integrations#voipms' });
   });
 });
 
@@ -79,6 +82,7 @@ describe('sync staleness (W4)', () => {
     expect(huntressObservation(ok, NOW)).toMatchObject({ state: 'broken', severity: 'transient', condition: 'sync_stale', detail: null });
     expect(sentinelOneObservation(ok, NOW).condition).toBe('sync_stale');
     expect(pax8Observation(ok, NOW).condition).toBe('sync_stale');
+    expect(voipmsObservation(ok, NOW).condition).toBe('sync_stale');
   });
   it('a stuck running sync is stale; a recorded failure still wins', () => {
     expect(huntressObservation({ ...ok, lastSyncStatus: 'running' }, NOW).condition).toBe('sync_stale');
@@ -91,14 +95,14 @@ describe('sync staleness (W4)', () => {
 
   const sqlOf = (q: unknown) => new PgDialect().sqlToQuery((q as { getSQL(): SQL }).getSQL());
   it.each([
-    [huntressSource, 60], [sentinelOneSource, 60], [pax8Source, 4320], [unifiSource, 90], [ticketMailboxSource, 60],
+    [huntressSource, 60], [sentinelOneSource, 60], [pax8Source, 4320], [voipmsSource, 4320], [unifiSource, 90], [ticketMailboxSource, 60],
   ] as const)('%#: the broken query carries the stale arm (%s minutes)', (source, minutes) => {
     const q = sqlOf(source.brokenQuery(NOW));
     expect(q.sql).toContain(`make_interval(mins => ${minutes})`);
     expect(q.params).toContain(NOW.toISOString());
   });
   it.each([
-    ['pax8', pax8Source, true], ['backupProvider', backupProviderSource, true],
+    ['pax8', pax8Source, true], ['voipms', voipmsSource, true], ['backupProvider', backupProviderSource, true],
     ['huntress', huntressSource, false], ['sentinelOne', sentinelOneSource, false], ['unifi', unifiSource, false],
     ['edr', edrSource, true], ['accounting', accountingSource, true], ['ticketMailbox', ticketMailboxSource, true],
   ] as const)('%s: stale arm casts the NOW param to the column type (timestamptz=%s)', (_n, source, tz) => {

@@ -703,6 +703,7 @@ export const MCP_COVERAGE: Readonly<Record<string, McpCoverageEntry>> = {
   'patches/operations.ts': { tools: ['manage_patches'] },
   // Credential save/test and company mapping remain human-only: no AI action is registered.
   'pax8.ts': { tools: ['get_pax8_status', 'manage_pax8_subscriptions'] },
+  'voipms.ts': { exempt: 'vendor_console_admin', note: 'Partner VoIP.ms credential, sub-account map, and usage close. The API password is a stored vendor credential, and the first slice has no AI tool.' },
   'pax8Orders.ts': { tools: ['manage_pax8_orders', 'search_pax8_products', 'manage_pax8_subscriptions'] },
   'peripheralControl.ts': { tools: ['manage_peripheral_policies', 'get_peripheral_activity', 'manage_peripheral_policy'] },
   'permissionsCatalog.ts': { exempt: 'identity' },

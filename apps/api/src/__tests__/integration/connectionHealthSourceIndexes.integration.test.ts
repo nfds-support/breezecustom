@@ -41,6 +41,7 @@ const PARTNER_AXIS_TABLES = new Set([
   'huntress_integrations',
   's1_integrations',
   'pax8_integrations',
+  'voipms_integrations',
   'unifi_integrations',
   'backup_provider_connections',
   'edr_connections',

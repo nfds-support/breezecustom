@@ -197,6 +197,20 @@ const LOCATIONS: Location[] = [
     read: (v) => decryptForColumn('solutions_hudu_connections', 'api_key_encrypted', v),
     shape: { kind: 'text', alwaysAad: true },
   },
+  {
+    table: 'voipms_integrations',
+    column: 'api_username_encrypted',
+    writerAad: 'voipms_integrations.api_username_encrypted',
+    read: (v) => decryptForColumn('voipms_integrations', 'api_username_encrypted', v),
+    shape: { kind: 'text', alwaysAad: true },
+  },
+  {
+    table: 'voipms_integrations',
+    column: 'api_password_encrypted',
+    writerAad: 'voipms_integrations.api_password_encrypted',
+    read: (v) => decryptForColumn('voipms_integrations', 'api_password_encrypted', v),
+    shape: { kind: 'text', alwaysAad: true },
+  },
 ];
 
 describe('rotation walker covers every durable general-key column', () => {

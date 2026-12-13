@@ -1038,7 +1038,7 @@ export function registerPolicyPrereqTools(aiTools: Map<string, AiTool>): void {
           name: { type: 'string', description: 'Config name (required for create)' },
           type: { type: 'string', enum: ['file', 'system_image', 'database', 'application'], description: 'Backup type (required for create)' },
           provider: { type: 'string', enum: ['s3', 'local', 'backblaze'], description: 'Storage provider (required for create)' },
-          providerConfig: { type: 'object', description: 'Provider settings. S3: { bucket, region, accessKey, secretKey, endpoint? }. Backblaze B2: { bucket, region?, accessKey, secretKey, endpoint } (keyId and applicationKey are accepted). Local: { path }' },
+          providerConfig: { type: 'object', description: 'S3 or Backblaze: bucket, keys, endpoint. Local: path.' },
           schedule: { type: 'object', description: 'Schedule config: { frequency: "daily"|"weekly"|"monthly", time: "02:00", dayOfWeek?, dayOfMonth? }' },
           retention: { type: 'object', description: 'Retention config: { days: 30, versions: 5 }' },
           compression: { type: 'boolean', description: 'Enable compression (default: true)' },

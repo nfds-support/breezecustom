@@ -106,7 +106,7 @@ describe('backup snapshot storage', () => {
     expect(result).toEqual({
       objectLock: {
         supported: false,
-        error: 'Object lock is only supported for S3 providers',
+        error: 'Object lock is only supported for S3 and Backblaze B2 destinations',
       },
     });
     expect(sendMock).not.toHaveBeenCalled();

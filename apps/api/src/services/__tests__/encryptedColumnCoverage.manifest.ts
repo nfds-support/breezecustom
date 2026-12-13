@@ -75,6 +75,7 @@ export const SEAL_FUNCTIONS: Record<string, { calls: number; holds: Hold[] }> = 
   'apps/api/src/services/unifi/unifiCollectorService.ts#upsertSelfHostedController': { calls: 1, holds: ['unifi_collectors.local_api_key_encrypted'] },
   'apps/api/src/services/unifi/unifiKeyService.ts#sealUnifiKey': { calls: 1, holds: ['unifi_integration_keys.api_key_encrypted'] },
   'ee/workspace/src/services/credentialService.ts#createCredentialService': { calls: 1, holds: ['workspace_sources.credential_enc'] },
+  'ee/solutions/src/huduRoutes.ts#sealHuduApiKey': { calls: 1, holds: ['solutions_hudu_connections.api_key_encrypted'] },
   'packages/extension-sdk/src/server.ts#<top-level>': { calls: 1, holds: ['excluded:sdk-interface'] },
 };
 
@@ -150,4 +151,6 @@ export const SEAL_WRAPPERS: Record<string, { holds: Hold[]; callers: Record<stri
   'apps/api/src/services/unifi/unifiCollectorService.ts#upsertSelfHostedController': { holds: ['unifi_collectors.local_api_key_encrypted'], callers: { 'apps/api/src/routes/unifi/index.ts': 1 } },
   'apps/api/src/services/unifi/unifiKeyService.ts#sealUnifiKey': { holds: ['unifi_integration_keys.api_key_encrypted'], callers: { 'apps/api/src/services/unifi/unifiConnectionService.ts': 1 } },
   'ee/workspace/src/services/credentialService.ts#createCredentialService': { holds: ['workspace_sources.credential_enc'], callers: { 'ee/workspace/src/index.ts': 1, 'ee/workspace/src/routes/agent.ts': 1, 'ee/workspace/src/routes/sources.ts': 2 } },
+  'ee/solutions/src/huduRoutes.ts#createHuduRoutes': { holds: ['solutions_hudu_connections.api_key_encrypted'], callers: { 'ee/solutions/src/index.ts': 1 } },
+  'ee/solutions/src/huduRoutes.ts#sealHuduApiKey': { holds: ['solutions_hudu_connections.api_key_encrypted'], callers: {} },
 };

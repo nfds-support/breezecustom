@@ -5,17 +5,20 @@ import { parseExtensionManifestV1 } from '@breeze/extension-sdk';
 const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
 
 describe('solutions manifest', () => {
-  it('parses and stays off Hudu tables', () => {
+  it('parses and keeps Hudu article tables on the org cascade', () => {
     const parsed = parseExtensionManifestV1(manifest);
     expect(parsed.name).toBe('solutions');
     expect(parsed.routeNamespace).toBe('solutions');
     expect(parsed.jobs).toEqual([]);
     expect(parsed.tenancy.orgCascadeDeleteTables).toContain('solutions_solutions');
+    expect(parsed.tenancy.orgCascadeDeleteTables).toContain('solutions_hudu_articles');
+    expect(parsed.tenancy.orgCascadeDeleteTables).toContain('solutions_hudu_company_maps');
+    expect(parsed.tenancy.orgCascadeDeleteTables).toContain('solutions_hudu_article_links');
+    expect(parsed.tenancy.orgCascadeDeleteTables).not.toContain('solutions_hudu_connections');
     expect(parsed.tenancy.deviceCascadeDeleteTables).toEqual(['solutions_devices']);
     expect(parsed.tenancy.deviceOrgMoveDeleteTables).toEqual(['solutions_devices']);
     expect(parsed.tenancy.ticketOrgDenormalizedTables).toEqual(['solutions_ticket_watchers', 'solutions_tickets']);
     expect(parsed.tenancy.customOrgRewriteTables).toEqual(parsed.tenancy.ticketOrgDenormalizedTables);
-    expect(JSON.stringify(manifest)).not.toContain('hudu');
   });
 
   it('classifies every cascaded column', () => {

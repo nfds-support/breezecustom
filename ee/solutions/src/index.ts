@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { BreezeExtensionV1, ExtensionRuntimeContext } from '@breeze/extension-sdk';
+import { createHuduRoutes } from './huduRoutes';
 import { createSolutionsRoutes, type SolutionsDb } from './routes';
 
 const solutionsExtension: BreezeExtensionV1 = {
@@ -7,6 +8,7 @@ const solutionsExtension: BreezeExtensionV1 = {
     const app = new Hono();
     const db = context.db as unknown as SolutionsDb;
     app.route('/', createSolutionsRoutes(db));
+    app.route('/', createHuduRoutes(db, context.secrets));
     app.onError((error, c) => {
       const hostResponse = context.errorResponse?.(error, c);
       if (hostResponse) return hostResponse;

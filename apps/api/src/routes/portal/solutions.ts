@@ -17,6 +17,7 @@ import { customerTicketNumber } from '@breeze/shared';
 import { createTicketSchema, ticketParamSchema } from './schemas';
 import { validatePortalCookieCsrfRequest } from './helpers';
 import { solutionTicketMayReply, solutionTicketReadable } from './solutionTicketAccess';
+import { sanitizeRichTextHtml } from '../../services/richTextSanitize';
 
 export const portalSolutionsRoutes = new Hono();
 
@@ -302,6 +303,39 @@ portalSolutionsRoutes.get('/solutions/:id/releases', zValidator('param', solutio
      ORDER BY published_at DESC NULLS LAST
   `);
   return c.json({ data: Array.isArray(rows) ? rows : [] });
+});
+
+portalSolutionsRoutes.get('/solutions/:id/docs', zValidator('param', solutionParam), async (c) => {
+  const user = viewer(c);
+  const id = c.req.valid('param').id;
+  const solution = await loadActiveSolution(user.orgId, id);
+  if (!solution) return c.json({ error: 'Solution not found' }, 404);
+  const present = await db.execute(sql`SELECT to_regclass('public.solutions_hudu_articles') IS NOT NULL AS present`);
+  const presentRows = Array.isArray(present) ? present : ((present as { rows?: Array<{ present?: boolean }> }).rows ?? []);
+  if (!presentRows[0] || !(presentRows[0] as { present?: boolean }).present) {
+    return c.json({ data: [] });
+  }
+  const rows = await db.execute(sql`
+    SELECT a.id, a.title, a.body, a.hudu_url AS "huduUrl"
+      FROM solutions_hudu_article_links l
+      JOIN solutions_hudu_articles a ON a.id = l.article_id AND a.org_id = l.org_id
+     WHERE l.solution_id = ${id}::uuid
+       AND l.org_id = ${user.orgId}::uuid
+       AND a.portal_visible = true
+       AND a.staff_only = false
+       AND a.draft = false
+       AND a.archived_at IS NULL
+     ORDER BY a.title
+  `);
+  const list = Array.isArray(rows) ? rows : ((rows as { rows?: Array<Record<string, unknown>> }).rows ?? []);
+  return c.json({
+    data: list.map((row) => ({
+      id: row.id,
+      title: row.title,
+      bodyHtml: sanitizeRichTextHtml(typeof row.body === 'string' ? row.body : ''),
+      huduUrl: typeof row.huduUrl === 'string' ? row.huduUrl : null,
+    })),
+  });
 });
 
 portalSolutionsRoutes.get('/solutions/:id/notices', zValidator('param', solutionParam), async (c) => {

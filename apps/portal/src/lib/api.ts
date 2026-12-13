@@ -1900,6 +1900,8 @@ export const portalApi = {
     apiGet<{ data: Array<{ id: string; version: string; title: string; releaseNotes: string }> }>(`/portal/solutions/${encodeURIComponent(id)}/releases`, config),
   getSolutionNotices: (id: string, config: ApiRequestConfig = {}) =>
     apiGet<{ data: Array<{ id: string; kind: string; title: string; body: string }> }>(`/portal/solutions/${encodeURIComponent(id)}/notices`, config),
+  getSolutionDocs: (id: string, config: ApiRequestConfig = {}) =>
+    apiGet<{ data: Array<{ id: string; title: string; bodyHtml: string; huduUrl: string | null }> }>(`/portal/solutions/${encodeURIComponent(id)}/docs`, config),
 
   // A browser-navigable path, not a fetch: the session cookie authenticates the
   // download and the API streams the bytes. Never a signed object-store URL

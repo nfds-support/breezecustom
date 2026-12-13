@@ -1210,6 +1210,14 @@ export const WORKER_REGISTRY: readonly WorkerRegistration[] = [
     },
   },
   {
+    name: 'solutionsHuduSyncWorker',
+    placement: 'global',
+    load: async () => {
+      const m = await import('../jobs/solutionsHuduSyncWorker');
+      return { init: m.initializeSolutionsHuduSyncWorker, shutdown: m.shutdownSolutionsHuduSyncWorker };
+    },
+  },
+  {
     name: 'dnsSyncWorker',
     placement: 'global',
     load: async () => {

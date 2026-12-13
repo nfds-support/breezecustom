@@ -20,6 +20,7 @@ import * as dbModule from '../db';
 import { alerts, devices } from '../db/schema';
 import { isDnsThreatCategory } from '../db/schema/dnsSecurity';
 import { createSourcedAlert } from './alertService';
+import { ensureDnsThreatTicket } from './dnsThreatTickets';
 import type { BreezeEvent } from './eventBus';
 import { notParkedDeviceCondition } from './unassignedPool/selectorPredicate';
 
@@ -167,7 +168,16 @@ export async function handleDnsThreatBlocked(
 export async function handleDnsThreatBlockedEvent(event: BreezeEvent): Promise<void> {
   const payload = event.payload as unknown as DnsThreatBlockedPayload;
   try {
-    const result = await runWithSystemDbAccess(() => handleDnsThreatBlocked(event.orgId, payload));
+    const result = await runWithSystemDbAccess(async () => {
+      const handled = await handleDnsThreatBlocked(event.orgId, payload);
+      await ensureDnsThreatTicket({
+        orgId: event.orgId,
+        deviceId: payload.deviceId,
+        category: payload.category,
+        alertId: handled.alertId,
+      });
+      return handled;
+    });
     // No alert row means nothing was published: fail the delivery so queue
     // mode retries it. The cooldown only counts rows that exist, so the
     // retry raises the alert instead of being deduped away.

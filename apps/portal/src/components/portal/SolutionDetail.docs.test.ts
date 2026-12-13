@@ -10,4 +10,10 @@ describe('solution docs tab', () => {
     expect(source).toContain('portal-solution-docs');
     expect(source).toContain('bodyHtml');
   });
+
+  it('loads blocked DNS threats for linked hosts', () => {
+    expect(source).toContain("'security'");
+    expect(source).toContain('getSolutionDnsThreats');
+    expect(source).toContain('portal-solution-dns-threats');
+  });
 });

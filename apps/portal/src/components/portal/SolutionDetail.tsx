@@ -3,7 +3,7 @@ import { withBase } from '../../lib/basePath';
 import { portalApi } from '../../lib/api';
 import { EmptyState, ErrorNotice, PageHeader } from './ui';
 
-const TABS = ['tickets', 'infrastructure', 'billing', 'docs', 'releases', 'notices'] as const;
+const TABS = ['tickets', 'infrastructure', 'security', 'billing', 'docs', 'releases', 'notices'] as const;
 type Tab = typeof TABS[number];
 
 function currentTab(): Tab {
@@ -33,6 +33,7 @@ export function SolutionDetail({ solutionId, solution }: {
     const load = async () => {
       const response = tab === 'tickets' ? await portalApi.getSolutionTickets(solutionId)
         : tab === 'infrastructure' ? await portalApi.getSolutionInfrastructure(solutionId)
+        : tab === 'security' ? await portalApi.getSolutionDnsThreats(solutionId)
         : tab === 'billing' ? await portalApi.getSolutionBilling(solutionId)
         : tab === 'docs' ? await portalApi.getSolutionDocs(solutionId)
         : tab === 'releases' ? await portalApi.getSolutionReleases(solutionId)
@@ -91,6 +92,15 @@ function SectionBody({ tab, payload, solutionId }: { tab: Tab; payload: unknown;
           <ul>{data.map((device) => <li key={device.id}>{device.hostname} {device.status}</li>)}</ul>
         )}
       </div>
+    );
+  }
+  if (tab === 'security') {
+    const data = (payload as { data?: Array<{ id: string; hostname: string; domain: string; category: string }> }).data ?? [];
+    if (data.length === 0) return <EmptyState title="No blocked threats on linked hosts">Only queries matched to a host linked to this solution appear here.</EmptyState>;
+    return (
+      <ul data-testid="portal-solution-dns-threats">
+        {data.map((event) => <li key={event.id}>{event.hostname} · {event.category} · {event.domain}</li>)}
+      </ul>
     );
   }
   if (tab === 'billing') {

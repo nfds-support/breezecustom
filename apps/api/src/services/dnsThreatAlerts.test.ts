@@ -36,6 +36,10 @@ vi.mock('./alertService', () => ({
   createSourcedAlert: vi.fn(),
 }));
 
+vi.mock('./dnsThreatTickets', () => ({
+  ensureDnsThreatTicket: vi.fn(async () => ({ ticketId: null, reason: 'mocked' })),
+}));
+
 import { db, withSystemDbAccessContext } from '../db';
 import { createSourcedAlert } from './alertService';
 import { handleDnsThreatBlocked, handleDnsThreatBlockedEvent } from './dnsThreatAlerts';

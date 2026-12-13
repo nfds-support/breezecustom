@@ -44,7 +44,7 @@ describe('edr provider registry', () => {
   });
 
   it('registry keys are the pinned set and each adapter reports its own key', () => {
-    expect([...EDR_PROVIDER_KEYS]).toEqual(['bitdefender', 'emsisoft']);
+    expect([...EDR_PROVIDER_KEYS]).toEqual(['bitdefender', 'emsisoft', 'cisco_secure_endpoint']);
     for (const k of EDR_PROVIDER_KEYS) expect(getEdrProvider(k).key).toBe(k);
   });
 

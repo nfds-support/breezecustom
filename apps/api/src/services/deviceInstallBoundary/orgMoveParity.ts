@@ -112,6 +112,7 @@ export const ORG_MOVE_PARITY: Readonly<Record<string, OrgMoveParityEntry>> = {
   'table:partner_api_idempotency_keys': { moveOnly: TICKET_CHAIN },
   'table:ticket_approval_requests': { moveOnly: TICKET_CHAIN },
   'table:ticket_links': { moveOnly: TICKET_CHAIN },
+  'table:roadmap_cards': { moveOnly: 'the device move restamps a followed ticket; the card stays in the source org and drops the ticket pointer. A reattach keeps the org, so the card stays linked' },
 
   // The alert axis.
   'table:alert_external_refs': { moveOnly: ALERT_CHAIN },

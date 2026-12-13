@@ -215,7 +215,7 @@ async function reviewViews(orgId: string, portal: boolean): Promise<RoadmapRevie
       type: reports.type,
       orgId: reportRuns.orgId,
     }).from(reportRuns).innerJoin(reports, eq(reportRuns.reportId, reports.id))
-      .where(inArray(reportRuns.id, runIds))
+      .where(and(eq(reportRuns.orgId, orgId), inArray(reportRuns.id, runIds)))
     : [];
   const runById = new Map(runs.map((r) => [r.id, r]));
   return reviews.map((review) => ({
@@ -348,8 +348,8 @@ async function assertCitations(orgId: string, cardIds: string[], reportRunIds: s
     orgId: reportRuns.orgId,
     status: reportRuns.status,
     type: reports.type,
-  }).from(reportRuns).innerJoin(reports, eq(reportRuns.reportId, reports.id))
-    .where(inArray(reportRuns.id, reportRunIds));
+    }).from(reportRuns).innerJoin(reports, eq(reportRuns.reportId, reports.id))
+    .where(and(eq(reportRuns.orgId, orgId), inArray(reportRuns.id, reportRunIds)));
   const ok = new Set(rows.filter((r) => r.orgId === orgId && r.status === 'completed' && !isMspStaffReportType(r.type)).map((r) => r.id));
   if (ok.size !== new Set(reportRunIds).size) {
     throw new RoadmapServiceError('A cited report run is not a completed client report for this organization', 400, 'REPORT_RUN');

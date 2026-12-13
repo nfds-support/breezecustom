@@ -36,9 +36,10 @@ import {
   coerceS3EndpointUrl,
   deriveS3RegionFromEndpoint,
   normalizeBackupDestinationPrefix,
+  isS3CompatibleBackupProvider,
 } from '@breeze/shared';
 import { resolveScopedOrgId } from './helpers';
-import { canonicalizeS3CredentialFields, configSchema, configUpdateSchema, validateS3Details } from './schemas';
+import { canonicalizeBackblazeCredentialFields, canonicalizeObjectStorageCredentialFields, configSchema, configUpdateSchema, validateS3Details } from './schemas';
 import { assertSupportedBackupDestination, localDestinationTargetError } from '../../services/localStoreTargets';
 
 import { managedOrgRefusal } from '../../services/unassignedPool/protectedOrg';
@@ -104,7 +105,7 @@ async function probeS3Config(rawDetails: Record<string, unknown>): Promise<void>
   // secretAccessKey spelling before canonicalization existed (no backfill
   // migration) — copy first so this never mutates the caller's row object.
   const details = { ...rawDetails };
-  canonicalizeS3CredentialFields(details);
+  canonicalizeBackblazeCredentialFields(details);
   const bucket = typeof details.bucket === 'string' ? details.bucket : '';
   const storedRegion = typeof details.region === 'string' ? details.region.trim() : '';
   const accessKeyId = typeof details.accessKey === 'string' ? details.accessKey : '';
@@ -237,7 +238,7 @@ configsRoutes.post(
     if (managedOrg) return c.json(managedOrg, 409);
     const payload = c.req.valid('json');
     const details: Record<string, unknown> = { ...(payload.details ?? {}) };
-    if (payload.provider === 's3') {
+    if (isS3CompatibleBackupProvider(payload.provider)) {
       // Schema already rejected unresolvable configs; persist the resolved
       // region AND the normalized endpoint so both are explicit in storage.
       // The endpoint matters most: it is shipped verbatim to the Go agent
@@ -261,7 +262,7 @@ configsRoutes.post(
       }
       // #6511: canonicalize accessKeyId/secretAccessKey to accessKey/secretKey
       // — see canonicalizeS3CredentialFields for why.
-      canonicalizeS3CredentialFields(details);
+      canonicalizeObjectStorageCredentialFields(payload.provider, details);
     }
     // Network share local destinations are not supported (the schema refuses
     // them too; this is the check that stays with the write).
@@ -441,9 +442,9 @@ configsRoutes.patch(
       // below then migrates whatever survived the merge to the canonical
       // name for persistence.
       let incomingDetails: unknown = payload.details;
-      if (current.provider === 's3' && incomingDetails !== undefined && isRecord(incomingDetails)) {
+      if (isS3CompatibleBackupProvider(current.provider) && incomingDetails !== undefined && isRecord(incomingDetails)) {
         const canonicalizedIncoming: Record<string, unknown> = { ...incomingDetails };
-        canonicalizeS3CredentialFields(canonicalizedIncoming);
+        canonicalizeObjectStorageCredentialFields(current.provider, canonicalizedIncoming);
         incomingDetails = canonicalizedIncoming;
       }
 
@@ -452,7 +453,7 @@ configsRoutes.patch(
       // across a storage-endpoint change. `preserveSecretFields` below has no
       // notion of "the destination changed" — it would otherwise reattach the
       // stored real S3 credentials to whatever endpoint this PATCH names.
-      if (current.provider === 's3' && isRecord(incomingDetails)) {
+      if (isS3CompatibleBackupProvider(current.provider) && isRecord(incomingDetails)) {
         const storedDetails = isRecord(current.providerConfig) ? current.providerConfig : {};
         const storedHasAccessKey = typeof storedDetails.accessKey === 'string' && storedDetails.accessKey.length > 0;
         const storedHasSecretKey = typeof storedDetails.secretKey === 'string' && storedDetails.secretKey.length > 0;
@@ -477,7 +478,7 @@ configsRoutes.patch(
       const nextProviderConfig = incomingDetails !== undefined
         ? preserveSecretFields(incomingDetails, current.providerConfig)
         : current.providerConfig;
-      if (payload.details !== undefined && current.provider === 's3' && isRecord(nextProviderConfig)) {
+      if (payload.details !== undefined && isS3CompatibleBackupProvider(current.provider) && isRecord(nextProviderConfig)) {
         // NOTE: configUpdateSchema has no superRefine (it cannot — `provider`
         // is not part of an update payload, so the schema can't tell an s3
         // config from a local one). This hand-rolled call is therefore the
@@ -516,7 +517,13 @@ configsRoutes.patch(
         // migrating to the canonical name here, once it's safe to do so
         // (the merge has already resolved which value — incoming or prior —
         // wins).
-        canonicalizeS3CredentialFields(nextProviderConfig);
+        canonicalizeObjectStorageCredentialFields(current.provider, nextProviderConfig);
+        if (current.provider === 'backblaze') {
+          const endpoint = typeof nextProviderConfig.endpoint === 'string' ? nextProviderConfig.endpoint.trim() : '';
+          if (!endpoint) {
+            return c.json({ error: 'Backblaze B2 endpoint is required (for example s3.us-west-004.backblazeb2.com)' }, 400);
+          }
+        }
       }
       // A save that writes the destination settings must leave them on a
       // supported target, including a saved destination already on a share.
@@ -730,7 +737,7 @@ configsRoutes.post(
         provider: row.provider,
         providerConfig: details,
       });
-    } else if (row.provider === 's3') {
+    } else if (isS3CompatibleBackupProvider(row.provider)) {
       await probeS3Config(details);
       capability = await checkBackupProviderCapabilities({
         provider: row.provider,

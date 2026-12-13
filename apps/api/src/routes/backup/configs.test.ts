@@ -470,6 +470,67 @@ describe('backup config routes', () => {
     expect(body.config.providerCapabilities.objectLock.supported).toBe(true);
   });
 
+  it('creates a Backblaze destination and stores canonical S3 credentials', async () => {
+    insertMock.mockReturnValueOnce(chainMock([makeConfig({
+      name: 'Offsite B2',
+      provider: 'backblaze',
+      providerConfig: {
+        bucket: 'breeze-backups',
+        region: 'us-west-004',
+        endpoint: 'https://s3.us-west-004.backblazeb2.com',
+        accessKey: '004abc',
+        secretKey: 'K004secret',
+      },
+    })]));
+
+    const res = await app.request('/backup/configs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer token' },
+      body: JSON.stringify({
+        name: 'Offsite B2',
+        provider: 'backblaze',
+        details: {
+          bucket: 'breeze-backups',
+          endpoint: 's3.us-west-004.backblazeb2.com',
+          keyId: '004abc',
+          applicationKey: 'K004secret',
+        },
+      }),
+    });
+
+    expect(res.status).toBe(201);
+    const insertValues = insertMock.mock.results[0]?.value?.values;
+    expect(insertValues).toHaveBeenCalledWith(expect.objectContaining({
+      provider: 'backblaze',
+      providerConfig: expect.objectContaining({
+        bucket: 'breeze-backups',
+        region: 'us-west-004',
+        endpoint: 'https://s3.us-west-004.backblazeb2.com/',
+        accessKey: '004abc',
+        secretKey: 'K004secret',
+      }),
+    }));
+    const persisted = insertValues.mock.calls[0]?.[0]?.providerConfig;
+    expect(persisted.keyId).toBeUndefined();
+    expect(persisted.applicationKey).toBeUndefined();
+    const body = await res.json();
+    expect(body.provider).toBe('backblaze');
+  });
+
+  it('refuses a Backblaze destination with no endpoint', async () => {
+    const res = await app.request('/backup/configs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer token' },
+      body: JSON.stringify({
+        name: 'Offsite B2',
+        provider: 'backblaze',
+        details: { bucket: 'breeze-backups', region: 'us-west-004', accessKey: 'k', secretKey: 's' },
+      }),
+    });
+    expect(res.status).toBe(400);
+    expect(insertMock).not.toHaveBeenCalled();
+  });
+
   it('rejects encryption-required configs without enforceable storage encryption', async () => {
     const res = await app.request('/backup/configs', {
       method: 'POST',

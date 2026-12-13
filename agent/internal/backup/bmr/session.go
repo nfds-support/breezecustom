@@ -487,9 +487,9 @@ func providerFromAuthenticatedConfig(targetConfig map[string]any) (providers.Bac
 		}
 	}
 
-	// A backup destination is a local path or S3-compatible storage
-	// (Backblaze B2 and other S3-compatible services go through "s3" with an
-	// endpoint). Any other provider name is refused here.
+	// A backup destination is a local path or S3-compatible storage.
+	// Backblaze B2 is stored under its own name and read through the S3
+	// client at the configured endpoint. Any other provider name is refused.
 	switch provider {
 	case "local":
 		basePath := firstString(details["path"], details["basePath"])
@@ -497,15 +497,18 @@ func providerFromAuthenticatedConfig(targetConfig map[string]any) (providers.Bac
 			return nil, fmt.Errorf("local provider path is required")
 		}
 		return providers.NewLocalProvider(basePath), nil
-	case "s3":
+	case "s3", "backblaze":
 		bucket := firstString(details["bucket"], details["bucketName"])
 		region := firstString(details["region"])
-		accessKey := firstString(details["accessKey"], details["accessKeyId"])
-		secretKey := firstString(details["secretKey"], details["secretAccessKey"])
+		accessKey := firstString(details["accessKey"], details["accessKeyId"], details["keyId"])
+		secretKey := firstString(details["secretKey"], details["secretAccessKey"], details["applicationKey"], details["appKey"])
 		sessionToken := firstString(details["sessionToken"])
 		endpoint := firstString(details["endpoint"])
 		if bucket == "" || region == "" {
 			return nil, fmt.Errorf("s3 bucket and region are required")
+		}
+		if provider == "backblaze" && endpoint == "" {
+			return nil, fmt.Errorf("backblaze endpoint is required")
 		}
 		return providers.NewS3ProviderWithEndpoint(bucket, region, endpoint, accessKey, secretKey, sessionToken), nil
 	default:

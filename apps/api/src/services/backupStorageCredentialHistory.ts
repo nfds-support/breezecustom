@@ -91,13 +91,13 @@ function str(record: Record<string, unknown>, ...keys: string[]): string | undef
 
 /** The key pair an S3 destination uses, or null (local, another provider, or no key pair). */
 export function s3CredentialOf(provider: string, providerConfig: unknown): S3Credential | null {
-  if (provider !== 's3' || !providerConfig || typeof providerConfig !== 'object' || Array.isArray(providerConfig)) return null;
+  if ((provider !== 's3' && provider !== 'backblaze') || !providerConfig || typeof providerConfig !== 'object' || Array.isArray(providerConfig)) return null;
   const cfg = providerConfig as Record<string, unknown>;
   const accessKey = str(cfg, 'accessKey', 'accessKeyId');
   const secretKey = str(cfg, 'secretKey', 'secretAccessKey');
   const bucket = str(cfg, 'bucket', 'bucketName');
   if (!accessKey || !secretKey || !bucket) return null;
-  const storageIdentity = normalizeStorageIdentity('s3', cfg);
+  const storageIdentity = normalizeStorageIdentity(provider, cfg);
   const connection: S3Connection = { bucket, accessKey, secretKey };
   const endpoint = str(cfg, 'endpoint');
   const region = str(cfg, 'region');

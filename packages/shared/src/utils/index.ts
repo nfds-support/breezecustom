@@ -26,6 +26,7 @@ export * from './ticketSlaPerformanceWorkbook';
 export * from './reportSchedule';
 export * from './s3Region';
 export * from './s3Endpoint';
+export * from './backupDestinationProvider';
 export * from './softwareFileType';
 export * from './cron';
 export * from './approvalBatchGrouping';

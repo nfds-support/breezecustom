@@ -1057,7 +1057,7 @@ export async function getRecoveryMediaDownloadTarget(orgId: string, artifactId: 
     artifact.architecture
   );
 
-  if (storage.provider === 's3') {
+  if (storage.provider === 's3' || storage.provider === 'backblaze') {
     const client = buildS3Client(storage);
     const url = await (getSignedUrl as any)(
       client,
@@ -1102,7 +1102,7 @@ export async function getRecoveryMediaSignatureDownloadTarget(orgId: string, art
     `${getArchiveFileName(artifact.platform, artifact.architecture)}.minisig`
   );
 
-  if (storage.provider === 's3') {
+  if (storage.provider === 's3' || storage.provider === 'backblaze') {
     const client = buildS3Client(storage);
     const url = await (getSignedUrl as any)(
       client,

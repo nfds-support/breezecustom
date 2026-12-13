@@ -137,7 +137,7 @@ async function destinationFor(configId: string | null): Promise<Record<string, u
       .limit(1);
     return config ? resolveBackupWriteCommandDestination(configId, config.orgId) : null;
   });
-  if (!result || !result.ok || result.destination.provider !== 's3') return null;
+  if (!result || !result.ok || (result.destination.provider !== 's3' && result.destination.provider !== 'backblaze')) return null;
   return result.destination.providerConfig;
 }
 

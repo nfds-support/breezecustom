@@ -26,6 +26,7 @@ import { hasDbAccessContext, withDbAccessContext } from '../db';
 import { PROVIDER_CONFIG_REF_FIELD, materializeBackupStorageCredentials } from './backupCommandCredentials';
 import { BACKUP_HELPER_UNREPORTED_DEFERRAL_MESSAGE } from './backupHelperProtocols';
 import { recordBackupWriteDispatch } from './backupMetrics';
+import { isS3CompatibleBackupProvider } from '@breeze/shared';
 import { resolveBackupWriteCommandDestination } from './backupProviderConfig';
 import { loadStoredBackupWriteProtocol, mintBackupWriteSession } from './backupStorageWriteSessions';
 import {
@@ -152,7 +153,7 @@ export async function brokerWorkerBackupPayload(input: {
   baseSnapshotId: string | null;
 }): Promise<WorkerWriteDelivery> {
   if (input.provider === 'local') return { mode: 'local', reason: 'no_credential', payload: input.payload };
-  if (input.provider !== 's3') return refused('provider_not_s3');
+  if (!isS3CompatibleBackupProvider(input.provider)) return refused('provider_not_s3');
   try {
     const minted = await mintBackupWriteSession({
       orgId: input.orgId,
@@ -250,7 +251,7 @@ export async function deliverBackupWriteCommand(
   // Queued before destination references existed: its only way to be
   // delivered is its inline destination, which is never sent for a backup.
   if (hasInlineDestination(payload)) refuseDelivery(ctx, 'inline_destination');
-  if (payload.provider !== 's3') refuseDelivery(ctx, 'provider_not_s3');
+  if (!isS3CompatibleBackupProvider(payload.provider)) refuseDelivery(ctx, 'provider_not_s3');
   if (typeof refOrg !== 'string' || !UUID_PATTERN.test(refOrg) || typeof refConfig !== 'string' || !UUID_PATTERN.test(refConfig)) {
     refuseDelivery(ctx, 'no_reference');
   }
@@ -265,7 +266,7 @@ export async function deliverBackupWriteCommand(
     if (!destination.ok) {
       return { refused: 'destination_unavailable', message: `The backup destination can no longer be used: ${destination.message}` };
     }
-    if (destination.destination.provider !== 's3') return { refused: 'provider_changed' };
+    if (!isS3CompatibleBackupProvider(destination.destination.provider)) return { refused: 'provider_changed' };
     if (!samePlan(payload.storageEncryption, destination.destination.storageEncryption)) {
       return { refused: 'encryption_plan_changed' };
     }

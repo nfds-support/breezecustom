@@ -1206,7 +1206,7 @@ export function resolveBackupManifestlessPrefixMaxAgeMs(): number {
 }
 
 // Providers this GC path knows how to list-with-last-modified and delete for.
-const BACKUP_GC_SUPPORTED_PROVIDERS = new Set(['s3', 'local']);
+const BACKUP_GC_SUPPORTED_PROVIDERS = new Set(['s3', 'backblaze', 'local']);
 
 // The unit of GC work is a storage identity (possibly several backupConfigs
 // rows sharing one bucket), not a single "destination" row.
@@ -3284,7 +3284,7 @@ export async function sweepUnreferencedBackupObjects(options: BackupGcRunOptions
       captureException(error instanceof Error ? error : new Error(String(error)));
       continue;
     }
-    const prefixedOnNonS3 = representative.provider !== 's3' && keyRoots.roots.some((root) => root.layout !== 'legacy_flat');
+    const prefixedOnNonS3 = representative.provider !== 's3' && representative.provider !== 'backblaze' && keyRoots.roots.some((root) => root.layout !== 'legacy_flat');
     if (keyRoots.invalid.length > 0 || prefixedOnNonS3) {
       skippedIdentities += orgIdentities.length;
       const sample = keyRoots.invalid.slice(0, 5)

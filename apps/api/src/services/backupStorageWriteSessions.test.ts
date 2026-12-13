@@ -216,6 +216,13 @@ describe('helperStorageIdentity', () => {
       .toBe('s3|https://Storage.example/||B ');
     expect(helperStorageIdentity('s3', { endpoint: 42, region: null, bucket: 'b' })).toBe('s3|||b');
   });
+  it('reports a Backblaze destination with the S3 transport prefix the helper checks', () => {
+    expect(helperStorageIdentity('backblaze', {
+      endpoint: 'https://s3.us-west-004.backblazeb2.com',
+      region: 'us-west-004',
+      bucket: 'breeze-backups',
+    })).toBe('s3|https://s3.us-west-004.backblazeb2.com|us-west-004|breeze-backups');
+  });
 });
 
 describe('appliedEncryptionOf', () => {

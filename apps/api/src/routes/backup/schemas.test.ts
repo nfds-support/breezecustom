@@ -252,6 +252,35 @@ describe('validateS3Details key prefix', () => {
     const parsed = configSchema.safeParse({ name: 'x', provider: 'local', details: { path: '/backups', prefix: 'a//b' } });
     expect(parsed.success).toBe(true);
   });
+
+  it('accepts a Backblaze destination with a B2 endpoint and derives the region', () => {
+    const parsed = configSchema.safeParse({
+      name: 'b2',
+      provider: 'backblaze',
+      details: {
+        bucket: 'breeze-backups',
+        endpoint: 's3.us-west-004.backblazeb2.com',
+        keyId: '004abc',
+        applicationKey: 'K004secret',
+      },
+    });
+    expect(parsed.success).toBe(true);
+  });
+
+  it('refuses a Backblaze destination with no endpoint', () => {
+    const parsed = configSchema.safeParse({
+      name: 'b2',
+      provider: 'backblaze',
+      details: { bucket: 'breeze-backups', region: 'us-west-004', accessKey: 'k', secretKey: 's' },
+    });
+    expect(parsed.success).toBe(false);
+    expect(JSON.stringify(parsed.error?.issues)).toContain('Backblaze B2 endpoint is required');
+  });
+
+  it('still refuses azure_blob and google_cloud', () => {
+    expect(configSchema.safeParse({ name: 'x', provider: 'azure_blob', details: {} }).success).toBe(false);
+    expect(configSchema.safeParse({ name: 'x', provider: 'google_cloud', details: {} }).success).toBe(false);
+  });
 });
 
 // #12650: the recovery helper reads targetConfig.targetPaths only as an

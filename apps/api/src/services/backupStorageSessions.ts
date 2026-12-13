@@ -47,7 +47,7 @@
  * granted.
  */
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { coerceS3EndpointUrl } from '@breeze/shared';
+import { coerceS3EndpointUrl, isS3CompatibleBackupProvider } from '@breeze/shared';
 import { hasDbAccessContext, runAfterDbContextExit, withDbAccessContext, withSystemDbAccessContext } from '../db';
 import {
   BACKUP_READ_CREDENTIAL_COMMAND_TYPES,
@@ -863,7 +863,7 @@ async function mint(
   const destination = await store.resolveConfig(snapshot.configId, orgId);
   if (!destination) return { mode: 'unbrokered', reason: 'snapshot_unresolved' };
   if (hasRefProviderMismatch(payload, destination.provider)) return { mode: 'unbrokered', reason: 'provider_changed' };
-  if (destination.provider !== 's3') return { mode: 'unbrokered', reason: 'provider_not_s3' };
+  if (!isS3CompatibleBackupProvider(destination.provider)) return { mode: 'unbrokered', reason: 'provider_not_s3' };
   if (!httpsEndpoint(destination.providerConfig)) return { mode: 'unbrokered', reason: 'insecure_endpoint' };
   const identity = normalizeStorageIdentity(destination.provider, destination.providerConfig);
   if (!snapshot.storageIdentity) return { mode: 'unbrokered', reason: 'storage_identity_unrecorded' };
@@ -1160,7 +1160,7 @@ export async function resolveStorageSessionObjects(
     || snapshot.storageIdentity !== session.storageIdentity
     || !ownRoot
     || !destination
-    || destination.provider !== 's3'
+    || !isS3CompatibleBackupProvider(destination.provider)
     || !httpsEndpoint(destination.providerConfig)
     || normalizeStorageIdentity(destination.provider, destination.providerConfig) !== session.storageIdentity
   ) {

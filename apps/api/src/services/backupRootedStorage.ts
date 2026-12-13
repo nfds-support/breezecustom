@@ -11,6 +11,7 @@
  * prefixed root on a provider other than S3 (I7), throws
  * `BackupKeyRootInvariantError` before anything is acted on.
  */
+import { isS3CompatibleBackupProvider } from '@breeze/shared';
 import { logicalKeyFrom, physicalKeyFor, keyRootId, type SnapshotKeyRoot } from './backupKeyLayout';
 import {
   deleteBackupObjectKeys,
@@ -37,7 +38,7 @@ export class BackupKeyRootInvariantError extends Error {
 }
 
 function assertRootUsable(storage: RootedStorage): void {
-  if (storage.root.layout !== 'legacy_flat' && storage.provider !== 's3') {
+  if (storage.root.layout !== 'legacy_flat' && !isS3CompatibleBackupProvider(storage.provider)) {
     throw new BackupKeyRootInvariantError(
       `key root ${keyRootId(storage.root)} is not valid on a ${String(storage.provider)} destination`,
     );

@@ -37,6 +37,7 @@ import {
   deriveS3RegionFromEndpoint,
   hypervStagingDirSchema,
   HYPERV_STAGING_DIR_MAX_LENGTH,
+  isS3CompatibleBackupProvider,
 } from "@breeze/shared";
 import HypervMethodFields from "./HypervMethodFields";
 import { fetchWithAuth } from "../../../stores/auth";
@@ -990,7 +991,7 @@ export default function BackupTab({
 
   // ── Create / edit config via API ───────────────────────────────────────────
   const buildProviderDetails = (): Record<string, unknown> => {
-    if (configForm.provider !== "s3") return { path: configForm.localPath };
+    if (!isS3CompatibleBackupProvider(configForm.provider)) return { path: configForm.localPath };
     // Carry stored SSE settings through every edit (the API drops non-secret
     // keys missing from the payload, then 400s its encryption re-check).
     // Enabling encryption without a stored algorithm defaults to SSE-S3.
@@ -1056,7 +1057,10 @@ export default function BackupTab({
     setEditingConfigId(config.id);
     setConfigForm({
       name: config.name,
-      provider: config.provider === "local" ? "local" : "s3",
+      provider:
+        config.provider === "local" || config.provider === "backblaze"
+          ? config.provider
+          : "s3",
       bucket: typeof details.bucket === "string" ? details.bucket : "",
       region,
       regionTouched: Boolean(region.trim()),
@@ -1146,7 +1150,7 @@ export default function BackupTab({
         "policies:configurationPolicies.featureTabs.backupTab.configNameIsRequired",
       );
     }
-    if (configForm.provider === "s3") {
+    if (isS3CompatibleBackupProvider(configForm.provider)) {
       if (!configForm.bucket.trim()) {
         errors.bucket = i18n.t(
           "policies:configurationPolicies.featureTabs.backupTab.s3BucketNameIsRequired",
@@ -1156,6 +1160,11 @@ export default function BackupTab({
       // that slips past the disabled button still stops.
       const prefixError = destinationPrefixError(configForm);
       if (prefixError) errors.prefix = prefixError;
+      if (configForm.provider === "backblaze" && !configForm.endpoint.trim()) {
+        errors.endpoint = i18n.t(
+          "policies:configurationPolicies.featureTabs.backupTab.backblazeEndpointRequired",
+        );
+      }
       if (
         !configForm.region.trim() &&
         !deriveS3RegionFromEndpoint(configForm.endpoint)

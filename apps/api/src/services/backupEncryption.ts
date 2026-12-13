@@ -83,12 +83,12 @@ export function resolveBackupStorageEncryptionPlan(input: {
   const provider = input.provider ?? null;
   const providerConfig = isRecord(input.providerConfig) ? input.providerConfig : {};
 
-  if (provider !== 's3') {
+  if (provider !== 's3' && provider !== 'backblaze') {
     return {
       required: true,
       mode: 'unsupported',
       status: 'unsupported',
-      reason: 'Backup encryption is currently enforceable only for S3 storage with explicit server-side encryption settings.',
+      reason: 'Backup encryption is currently enforceable only for S3 and Backblaze B2 storage with explicit server-side encryption settings.',
     };
   }
 

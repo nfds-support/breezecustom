@@ -50,4 +50,5 @@ export const SOURCE_COVERAGE_EXEMPTIONS: Readonly<Record<string, string>> = {
   delegant_m365_connections: 'No failure column; status is only ever active.',
   c2c_connections: 'No failure column; revoked is a deliberate disconnect.',
   device_connections: 'Per-device network sockets, not an integration.',
+  solutions_hudu_connections: 'Hudu sync status is shown on the solutions extension page. The connection-health fix link must land on a core web page, and that staff UI is not one.',
 };

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { db, runOutsideDbContext, withSystemDbAccessContext } from '../../db';
+import { sqlTextArray } from '../../db/sqlValues';
 import { decryptForColumn } from '../secretCrypto';
 import { safeErrorMessage } from '../aiModels/safeDbError';
 import { listHuduArticles, listHuduCompanies, normalizeHuduBaseUrl } from './client';
@@ -147,6 +148,19 @@ async function upsertArticle(map: MapRow, article: {
   return 'upserted';
 }
 
+/**
+ * Predicate used when a mapped company is archived against the ids seen this
+ * run. A bare `${seenIds}` interpolation is expanded by Drizzle into a tuple,
+ * and an empty list becomes `ANY(())`, which Postgres rejects with SQLSTATE
+ * 42601. `sqlTextArray` binds `ARRAY[]::text[]` or `ARRAY[$1::text, ...]::text[]`.
+ */
+export function archiveMissingSeenClause(seenIds: readonly string[]) {
+  return sql`(
+    ${seenIds.length === 0}
+    OR NOT (hudu_article_id = ANY(${sqlTextArray(seenIds)}))
+  )`;
+}
+
 async function archiveMissing(map: MapRow, seenIds: string[]): Promise<number> {
   return withSystemDbAccessContext(async () => {
     const result = await db.execute(sql`
@@ -155,10 +169,7 @@ async function archiveMissing(map: MapRow, seenIds: string[]): Promise<number> {
        WHERE org_id = ${map.orgId}::uuid
          AND company_map_id = ${map.id}::uuid
          AND archived_at IS NULL
-         AND (
-           ${seenIds.length === 0}
-           OR NOT (hudu_article_id = ANY(${seenIds}))
-         )
+         AND ${archiveMissingSeenClause(seenIds)}
       RETURNING id
     `);
     return rowsOf(result).length;

@@ -12,11 +12,11 @@ import (
 )
 
 // TestProviderFromAuthenticatedConfig_RefusesNonS3CloudProviders pins the
-// providers bare-metal recovery can read from: a local path or S3-compatible
-// storage, the only two a backup destination can be configured with. A
-// config naming Azure Blob, Google Cloud Storage or native Backblaze B2 must
-// fail with a clear "unsupported backup provider" error: no client is built
-// and no nil provider is returned alongside a nil error.
+// providers bare-metal recovery can read from: a local path, S3-compatible
+// storage, or Backblaze B2 through that S3 client. A config naming Azure
+// Blob, Google Cloud Storage or the native B2 API name must fail with a
+// clear "unsupported backup provider" error: no client is built and no nil
+// provider is returned alongside a nil error.
 func TestProviderFromAuthenticatedConfig_RefusesNonS3CloudProviders(t *testing.T) {
 	cases := []struct {
 		provider string
@@ -26,7 +26,6 @@ func TestProviderFromAuthenticatedConfig_RefusesNonS3CloudProviders(t *testing.T
 		{"azure", map[string]any{"accountName": "acct", "accountKey": "a2V5", "container": "c"}},
 		{"google_cloud", map[string]any{"bucket": "b", "credentialsJson": `{"type":"service_account"}`}},
 		{"gcs", map[string]any{"bucket": "b", "credentialsJson": `{"type":"service_account"}`}},
-		{"backblaze", map[string]any{"keyId": "k", "appKey": "s", "bucket": "b"}},
 		{"b2", map[string]any{"keyId": "k", "appKey": "s", "bucket": "b"}},
 	}
 	for _, tc := range cases {
@@ -76,6 +75,54 @@ func TestProviderFromAuthenticatedConfig_InfersOnlyLocalAndS3(t *testing.T) {
 	s3, err := providerFromAuthenticatedConfig(map[string]any{"providerConfig": map[string]any{"bucket": "b", "region": "us-east-1"}})
 	if err != nil || s3 == nil {
 		t.Fatalf("bucket-only config: provider=%v err=%v, want an S3 provider", s3, err)
+	}
+}
+
+// TestProviderFromAuthenticatedConfig_BackblazeUsesS3Endpoint pins a
+// Backblaze destination: the stored provider name is backblaze, and recovery
+// reads the bucket through the S3 client at the configured B2 endpoint.
+func TestProviderFromAuthenticatedConfig_BackblazeUsesS3Endpoint(t *testing.T) {
+	var (
+		mu    sync.Mutex
+		paths []string
+	)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		paths = append(paths, r.URL.Path)
+		mu.Unlock()
+		w.Header().Set("Content-Type", "application/xml")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`<?xml version="1.0" encoding="UTF-8"?><Error><Code>NoSuchKey</Code><Message>missing</Message></Error>`))
+	}))
+	defer server.Close()
+
+	provider, err := providerFromAuthenticatedConfig(map[string]any{
+		"provider": "backblaze",
+		"providerConfig": map[string]any{
+			"bucket":    "bucket-1",
+			"region":    "us-west-004",
+			"endpoint":  server.URL,
+			"accessKey": "abc",
+			"secretKey": "def",
+		},
+	})
+	if err != nil {
+		t.Fatalf("providerFromAuthenticatedConfig: %v", err)
+	}
+	if provider == nil {
+		t.Fatal("expected provider")
+	}
+	if err := provider.Download("snapshots/s/manifest.json", filepath.Join(t.TempDir(), "manifest.json")); err == nil {
+		t.Fatal("expected the fake endpoint's NoSuchKey to surface as an error")
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	if len(paths) == 0 {
+		t.Fatal("the configured Backblaze endpoint received no request")
+	}
+	if want := "/bucket-1/snapshots/s/manifest.json"; paths[0] != want {
+		t.Fatalf("endpoint request path = %q, want %q", paths[0], want)
 	}
 }
 

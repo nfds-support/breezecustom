@@ -61,6 +61,7 @@ import { edrWebhookRoutes } from './routes/webhooks/edr';
 import { flowWebhookRoutes } from './routes/flowWebhooks';
 import { invoiceAssemblyRoutes } from './routes/invoices/assembly';
 import { invoiceSettingsRoutes } from './routes/invoices/settings';
+import { backblazeBillingRoutes } from './routes/backblazeBilling';
 import { billingPaymentSettingsRoutes } from './routes/billingPaymentSettings';
 import { ticketApprovalSettingsRoutes } from './routes/tickets/approvalSettings';
 import { ticketApprovalRoutes } from './routes/tickets/approvals';
@@ -922,6 +923,7 @@ api.route('/', invoiceAssemblyRoutes);
 // /api/v1/partner/billing-settings and /api/v1/orgs/:orgId/billing-settings.
 // invoiceSettingsRoutes applies authMiddleware itself.
 api.route('/', invoiceSettingsRoutes);
+api.route('/', backblazeBillingRoutes);
 api.route('/', billingPaymentSettingsRoutes);
 // Customer work approval policy (#4617): /api/v1/ticketing/approval-settings and
 // /api/v1/orgs/:orgId/ticketing/approval-settings. Each route leads with authMiddleware.

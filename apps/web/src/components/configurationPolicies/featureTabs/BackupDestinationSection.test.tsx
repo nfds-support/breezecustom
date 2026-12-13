@@ -74,6 +74,24 @@ describe('BackupDestinationSection empty state (#8152)', () => {
 
     expect(screen.queryByTestId('backup-destination-empty-create')).not.toBeInTheDocument();
   });
+
+  it('offers Backblaze and requires its endpoint on the create form', () => {
+    const onFormChange = vi.fn();
+    render(
+      <BackupDestinationSection
+        {...baseProps}
+        mode="create"
+        form={{ ...emptyConfigForm, provider: 'backblaze' }}
+        onFormChange={onFormChange}
+      />,
+    );
+
+    expect(screen.getByText('Backblaze B2')).toBeTruthy();
+    expect(screen.getByText(/Required\. Use the bucket's S3 endpoint/)).toBeTruthy();
+    expect(screen.getByDisplayValue('backblaze')).toBeChecked();
+    fireEvent.click(screen.getByDisplayValue('s3'));
+    expect(onFormChange).toHaveBeenCalledWith({ provider: 's3' });
+  });
 });
 
 // #7081: the S3 key prefix now relocates new snapshots, so the form explains

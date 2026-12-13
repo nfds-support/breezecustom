@@ -123,6 +123,7 @@ const EXPECTED_WORKER_NAMES = [
   'historyRetention',
   // AI chargeback W10 (#7608) — daily monthly-close sweep.
   'aiChargebackWorker',
+  'backblazeBillingWorker',
   'alertVerdictScheduler', 'aiAgentSweepScheduler',
   // Wisp W05b Task 9 (#9917) — wake tick + debounced assess jobs.
   'wispWakeScheduler',

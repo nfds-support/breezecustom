@@ -90,7 +90,7 @@ describe('buildBackupWriteCommandDestination', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.reason).toBe('encryption_unsupported');
-      expect(result.message).toMatch(/enforceable only for S3 storage/);
+      expect(result.message).toMatch(/enforceable only for S3 and Backblaze B2 storage/);
     }
   });
 

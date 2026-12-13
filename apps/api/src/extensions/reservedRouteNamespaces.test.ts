@@ -87,6 +87,7 @@ describe('RESERVED_ROUTE_NAMESPACES', () => {
     //
     // Resolved top-level segments (all reserved):
     //   autopayRoutes                 → billing, orgs
+    //   backblazeBillingRoutes        → partner
     //   billingPaymentSettingsRoutes  → orgs, partner
     //   callerVerificationRoutes      → orgs, partner
     //   externalServicesRoutes        → billing, support
@@ -106,6 +107,7 @@ describe('RESERVED_ROUTE_NAMESPACES', () => {
     const rootMounts = [...source.matchAll(ROOT_MOUNT_RE)].map((m) => m[1]!).sort();
     expect(rootMounts).toEqual([
       'autopayRoutes',
+      'backblazeBillingRoutes',
       'billingPaymentSettingsRoutes',
       'callerVerificationRoutes',
       'externalServicesRoutes',

@@ -36,6 +36,7 @@ import {
   backupStorageSessions,
   devices,
 } from '../db/schema';
+import { isS3CompatibleBackupProvider } from '@breeze/shared';
 import { normalizeStorageIdentity } from './backupStorageIdentity';
 import { effectiveHelperProtocol } from './backupHelperProtocols';
 import { STORAGE_DELETE_SETTLE_MS, STORAGE_WRITE_TRANSFER_MARGIN_MS } from './backupWriterWait';
@@ -223,7 +224,7 @@ export function decideWriteBrokering(input: {
   const protocol = effectiveHelperProtocol(input.reportedWriteProtocolVersion, device.backupWriteProtocolVersion);
   if (protocol === null) return { ok: false, reason: 'helper_unreported' };
   if (!(protocol >= MIN_BACKUP_WRITE_PROTOCOL_VERSION)) return { ok: false, reason: 'helper_unsupported' };
-  if (input.provider !== 's3') return { ok: false, reason: 'provider_not_s3' };
+  if (!isS3CompatibleBackupProvider(input.provider)) return { ok: false, reason: 'provider_not_s3' };
   if (!httpsEndpoint(input.providerConfig)) return { ok: false, reason: 'insecure_endpoint' };
 
   // The helper accepts only a bare https origin equal to a server URL it is
@@ -294,7 +295,11 @@ function configString(config: Record<string, unknown>, field: string): string {
  * still matches. It names the destination only; it carries no credential.
  */
 export function helperStorageIdentity(provider: string, providerConfig: Record<string, unknown>): string {
-  return `${provider}|${configString(providerConfig, 'endpoint')}|${configString(providerConfig, 'region')}|${configString(providerConfig, 'bucket')}`;
+  // The helper's S3 client always reports s3|<endpoint>|<region>|<bucket>,
+  // including when the destination is stored as Backblaze. The session
+  // identity must match that string or a brokered write is refused.
+  const transport = isS3CompatibleBackupProvider(provider) ? 's3' : provider;
+  return `${transport}|${configString(providerConfig, 'endpoint')}|${configString(providerConfig, 'region')}|${configString(providerConfig, 'bucket')}`;
 }
 
 type EncryptionSpec = { algorithm: 'AES256' } | { algorithm: 'aws:kms'; kmsKeyId: string };
@@ -762,7 +767,7 @@ async function sessionDestination(session: StorageSessionRow): Promise<ResolvedD
   const result = await resolveBackupWriteCommandDestination(session.configId, session.orgId);
   if (
     !result.ok
-    || result.destination.provider !== 's3'
+    || !isS3CompatibleBackupProvider(result.destination.provider)
     || !httpsEndpoint(result.destination.providerConfig)
     || normalizeStorageIdentity(result.destination.provider, result.destination.providerConfig) !== session.storageIdentity
   ) {

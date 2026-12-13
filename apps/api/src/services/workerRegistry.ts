@@ -1969,6 +1969,14 @@ export const WORKER_REGISTRY: readonly WorkerRegistration[] = [
     },
   },
   {
+    name: 'backblazeBillingWorker',
+    placement: 'global',
+    load: async () => {
+      const m = await import('../jobs/backblazeBillingWorker');
+      return { init: m.initializeBackblazeBillingWorker, shutdown: m.shutdownBackblazeBillingWorker };
+    },
+  },
+  {
     // Phase 2 wave P2-1 (alert verdicts), task 13: delayed BullMQ job that
     // admits a verdict run for an alert that stays open and uncorrelated for
     // UNGROUPED_VERDICT_DELAY_MINUTES. Its closure reaches

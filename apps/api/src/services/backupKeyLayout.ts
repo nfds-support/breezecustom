@@ -1,4 +1,5 @@
 import { normalizeBackupDestinationPrefix } from '@breeze/shared/validators';
+import { isS3CompatibleBackupProvider } from '@breeze/shared';
 import { classifyBackupObjectKey } from './backupObjectKey';
 
 /**
@@ -80,7 +81,7 @@ export function keyRootForNewSnapshot(
   provider: string,
   providerConfig: Record<string, unknown>,
 ): { ok: true; root: SnapshotKeyRoot } | { ok: false; reason: 'invalid_destination_prefix' } {
-  if (provider !== 's3') return { ok: true, root: LEGACY_FLAT_ROOT };
+  if (!isS3CompatibleBackupProvider(provider)) return { ok: true, root: LEGACY_FLAT_ROOT };
   const n = normalizeBackupDestinationPrefix(providerConfig.prefix);
   if (!n.ok) return { ok: false, reason: 'invalid_destination_prefix' };
   return { ok: true, root: n.prefix === null ? LEGACY_FLAT_ROOT : { layout: 'prefixed_flat', prefix: n.prefix } };

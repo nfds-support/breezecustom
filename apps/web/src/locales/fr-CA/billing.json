@@ -2655,6 +2655,14 @@
     "partialSave": "Le profil de facturation a été enregistré, mais pas les autres paramètres de facturation. Réessayez d’enregistrer pour terminer.",
     "aiUsage": "Utilisation IA : {{summary}}"
   },
+  "backblazeBilling": {
+    "title": "Stockage Backblaze B2",
+    "help": "Chaque mois clos, les gigaoctets stockés sur Backblaze sont facturés à ce tarif. Un gigaoctet vaut 1 000 000 000 octets. Le montant est ajouté lors de l'assemblage des factures depuis le travail non facturé. Le stockage S3 ordinaire n'est pas facturé ici.",
+    "pricePerGb": "Prix par Go stocké ({{currency}})",
+    "save": "Enregistrer le prix Backblaze",
+    "saved": "Prix du stockage Backblaze enregistré.",
+    "saveFailed": "Impossible d'enregistrer le prix du stockage Backblaze."
+  },
   "rates": {
     "title": "Tarifs",
     "description": "Définissez les tarifs de main-d’œuvre par profil de facturation et type de travail. Les changements s’appliquent aux nouvelles entrées de temps.",

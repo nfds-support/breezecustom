@@ -2655,6 +2655,14 @@
     "partialSave": "Faturalandırma profili kaydedildi, ancak diğer faturalandırma ayarları kaydedilmedi. Tamamlamak için yeniden kaydedin.",
     "aiUsage": "Yapay zeka kullanımı: {{summary}}"
   },
+  "backblazeBilling": {
+    "title": "Backblaze B2 depolama",
+    "help": "Kapanan her ayda Backblaze'de saklanan gigabaytlar bu ücretle faturalanır. Bir gigabayt 1.000.000.000 bayttır. Ücret, faturalanmamış işten fatura oluşturulurken eklenir. Olağan S3 depolama burada faturalanmaz.",
+    "pricePerGb": "Saklanan GB başına fiyat ({{currency}})",
+    "save": "Backblaze fiyatını kaydet",
+    "saved": "Backblaze depolama fiyatı kaydedildi.",
+    "saveFailed": "Backblaze depolama fiyatı kaydedilemedi."
+  },
   "rates": {
     "title": "Ücretler",
     "description": "Faturalandırma profiline ve iş türüne göre işçilik ücretlerini belirleyin. Değişiklikler yeni zaman kayıtlarına uygulanır.",

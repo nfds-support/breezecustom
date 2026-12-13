@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import type { HypervBackupKind } from '@breeze/shared';
+import { isS3CompatibleBackupProvider, type HypervBackupKind } from '@breeze/shared';
 import { db, runOutsideDbContext, withSystemDbAccessContext } from '../db';
 import { backupConfigs, backupJobs, backupSnapshots, backupSnapshotRetirements } from '../db/schema';
 import { normalizeStorageIdentity } from '../jobs/backupRetention';
@@ -936,7 +936,7 @@ export async function reconcileOrphanedBackupSnapshots(params: {
   if (!config) {
     throw new BackupReconcileError('config_not_found', 'Backup destination not found');
   }
-  if (config.provider !== 's3' && config.provider !== 'local') {
+  if (!isS3CompatibleBackupProvider(config.provider) && config.provider !== 'local') {
     throw new BackupReconcileError(
       'provider_unsupported',
       `Provider ${config.provider} does not support snapshot enumeration`

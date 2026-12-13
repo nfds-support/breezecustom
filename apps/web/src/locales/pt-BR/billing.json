@@ -2655,6 +2655,14 @@
     "partialSave": "O perfil de faturamento foi salvo, mas as outras configurações de faturamento não. Salve novamente para concluir.",
     "aiUsage": "Uso de IA: {{summary}}"
   },
+  "backblazeBilling": {
+    "title": "Armazenamento Backblaze B2",
+    "help": "A cada mês fechado, os gigabytes armazenados na Backblaze são cobrados nesta tarifa. Um gigabyte é 1.000.000.000 bytes. A cobrança entra quando a fatura é montada a partir do trabalho não faturado. O armazenamento S3 comum não é cobrado aqui.",
+    "pricePerGb": "Preço por GB armazenado ({{currency}})",
+    "save": "Salvar preço da Backblaze",
+    "saved": "Preço do armazenamento Backblaze salvo.",
+    "saveFailed": "Não foi possível salvar o preço do armazenamento Backblaze."
+  },
   "rates": {
     "title": "Tarifas",
     "description": "Defina tarifas de mão de obra por perfil de faturamento e tipo de trabalho. As alterações se aplicam aos novos registros de tempo.",

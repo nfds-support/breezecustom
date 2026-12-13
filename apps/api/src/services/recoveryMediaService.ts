@@ -456,11 +456,15 @@ export async function resolveRecoveryArtifactStorage(
     };
   }
 
-  if (resolved.providerType === 's3') {
+  if (resolved.providerType === 's3' || resolved.providerType === 'backblaze') {
     const bucket = getStringValue(providerConfig, 'bucket') || getStringValue(providerConfig, 'bucketName');
     const region = getStringValue(providerConfig, 'region');
     const accessKeyId = getStringValue(providerConfig, 'accessKey') || getStringValue(providerConfig, 'accessKeyId');
     const secretAccessKey = getStringValue(providerConfig, 'secretKey') || getStringValue(providerConfig, 'secretAccessKey');
+    const endpoint = getStringValue(providerConfig, 'endpoint');
+    if (resolved.providerType === 'backblaze' && !endpoint) {
+      throw new Error('Backblaze backup provider endpoint is missing');
+    }
     if (!bucket || !region || !accessKeyId || !secretAccessKey) {
       throw new Error('S3 backup provider credentials are incomplete');
     }
@@ -468,7 +472,7 @@ export async function resolveRecoveryArtifactStorage(
       provider: 's3',
       bucket,
       region,
-      endpoint: getStringValue(providerConfig, 'endpoint') ?? undefined,
+      endpoint: endpoint ?? undefined,
       accessKeyId,
       secretAccessKey,
       sessionToken: getStringValue(providerConfig, 'sessionToken') ?? undefined,

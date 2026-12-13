@@ -37,7 +37,8 @@ import {
 import { managedSoftwarePolicyRefusal } from './securityAgents/managedSoftwarePolicyGuard';
 import { willChangePamGovernedExecutableRules } from './softwarePolicyExecutableRulesDecision';
 import { sanitizeThrownToolError } from './aiToolErrors';
-import { validateS3Details } from '../routes/backup/schemas';
+import { isS3CompatibleBackupProvider } from '@breeze/shared';
+import { canonicalizeObjectStorageCredentialFields, validateS3Details } from '../routes/backup/schemas';
 import {
   isRecord,
   isRedactedSecretMarker,
@@ -1036,8 +1037,8 @@ export function registerPolicyPrereqTools(aiTools: Map<string, AiTool>): void {
           configId: { type: 'string', description: 'Backup config UUID (required for get/update)' },
           name: { type: 'string', description: 'Config name (required for create)' },
           type: { type: 'string', enum: ['file', 'system_image', 'database', 'application'], description: 'Backup type (required for create)' },
-          provider: { type: 'string', enum: ['s3', 'local'], description: 'Storage provider (required for create)' },
-          providerConfig: { type: 'object', description: 'Provider settings. S3: { bucket, region, accessKey, secretKey, endpoint? }. Local: { path }' },
+          provider: { type: 'string', enum: ['s3', 'local', 'backblaze'], description: 'Storage provider (required for create)' },
+          providerConfig: { type: 'object', description: 'S3 or Backblaze: bucket, keys, endpoint. Local: path.' },
           schedule: { type: 'object', description: 'Schedule config: { frequency: "daily"|"weekly"|"monthly", time: "02:00", dayOfWeek?, dayOfMonth? }' },
           retention: { type: 'object', description: 'Retention config: { days: 30, versions: 5 }' },
           compression: { type: 'boolean', description: 'Enable compression (default: true)' },
@@ -1120,15 +1121,19 @@ export function registerPolicyPrereqTools(aiTools: Map<string, AiTool>): void {
         if (managedOrg) return JSON.stringify({ error: managedOrg.error, code: managedOrg.code });
         if (!input.name) return JSON.stringify({ error: 'name is required' });
         if (!input.type) return JSON.stringify({ error: 'type is required (file, system_image, database, application)' });
-        if (!input.provider) return JSON.stringify({ error: 'provider is required (s3 or local)' });
+        if (!input.provider) return JSON.stringify({ error: 'provider is required (s3, backblaze, or local)' });
         if (!input.providerConfig) return JSON.stringify({ error: 'providerConfig is required (provider-specific settings)' });
 
         let providerConfig = input.providerConfig as Record<string, unknown>;
         const createTargetError = localDestinationTargetError(input.provider, providerConfig);
         if (createTargetError) return JSON.stringify({ error: createTargetError });
-        if (input.provider === 's3') {
+        if (isS3CompatibleBackupProvider(input.provider)) {
+          canonicalizeObjectStorageCredentialFields(String(input.provider), providerConfig);
           const resolved = resolveS3ProviderConfig(providerConfig);
           if ('error' in resolved) return JSON.stringify({ error: resolved.error });
+          if (input.provider === 'backblaze' && !resolved.value.endpoint) {
+            return JSON.stringify({ error: 'Backblaze B2 endpoint is required (for example s3.us-west-004.backblazeb2.com)' });
+          }
           providerConfig = resolved.value;
         }
 
@@ -1203,7 +1208,7 @@ export function registerPolicyPrereqTools(aiTools: Map<string, AiTool>): void {
           // Same origin-binding contract as credentialOriginBinding.ts: an S3
           // endpoint change must not carry the stored access/secret key
           // forward to a new destination without re-entering it.
-          if (targetProvider === 's3') {
+          if (isS3CompatibleBackupProvider(targetProvider)) {
             const storedHasAccessKey = typeof existingProviderConfig.accessKey === 'string' && existingProviderConfig.accessKey.length > 0;
             const storedHasSecretKey = typeof existingProviderConfig.secretKey === 'string' && existingProviderConfig.secretKey.length > 0;
             if (
@@ -1229,9 +1234,13 @@ export function registerPolicyPrereqTools(aiTools: Map<string, AiTool>): void {
           // mentioned.
           const mergedProviderConfig = preserveSecretFields(incomingProviderConfig, existingProviderConfig) as Record<string, unknown>;
 
-          if (targetProvider === 's3') {
+          if (isS3CompatibleBackupProvider(targetProvider)) {
+            canonicalizeObjectStorageCredentialFields(String(targetProvider), mergedProviderConfig);
             const resolved = resolveS3ProviderConfig(mergedProviderConfig, { storedPrefix: existingProviderConfig.prefix });
             if ('error' in resolved) return JSON.stringify({ error: resolved.error });
+            if (targetProvider === 'backblaze' && !resolved.value.endpoint) {
+              return JSON.stringify({ error: 'Backblaze B2 endpoint is required (for example s3.us-west-004.backblazeb2.com)' });
+            }
             updates.providerConfig = resolved.value;
           } else {
             updates.providerConfig = mergedProviderConfig;

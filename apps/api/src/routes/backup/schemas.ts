@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { hasSlaTarget, SLA_EMPTY_SCOPE_MESSAGE } from '../../services/backupSlaSummary';
-import { EXTERNAL_BACKUP_STATUSES, RESTORE_TARGET_PATH_MAX_LENGTH, coerceS3EndpointUrl, deriveS3RegionFromEndpoint, optionalQueryBoolean, HYPERV_BACKUP_METHODS } from '@breeze/shared';
+import { EXTERNAL_BACKUP_STATUSES, RESTORE_TARGET_PATH_MAX_LENGTH, coerceS3EndpointUrl, deriveS3RegionFromEndpoint, isS3CompatibleBackupProvider, optionalQueryBoolean, HYPERV_BACKUP_METHODS } from '@breeze/shared';
 import {
   backupRetentionSchema as sharedBackupRetentionSchema,
   backupRetentionUpdateSchema as sharedBackupRetentionUpdateSchema,
@@ -151,6 +151,37 @@ export function canonicalizeS3CredentialFields(details: Record<string, unknown>)
   delete details.secretAccessKey;
 }
 
+/**
+ * Backblaze B2 application keys are often entered as keyId / applicationKey
+ * (the native B2 names). The S3 client and the agent read accessKey /
+ * secretKey, so those native names are copied onto the canonical fields when
+ * the canonical fields are empty. Canonical values win when both are present.
+ */
+export function canonicalizeBackblazeCredentialFields(details: Record<string, unknown>): void {
+  const keyId = typeof details.keyId === 'string' ? details.keyId : undefined;
+  const applicationKey =
+    (typeof details.applicationKey === 'string' && details.applicationKey) ||
+    (typeof details.appKey === 'string' ? details.appKey : undefined);
+  if ((typeof details.accessKey !== 'string' || details.accessKey.length === 0) && keyId) {
+    details.accessKey = keyId;
+  }
+  if ((typeof details.secretKey !== 'string' || details.secretKey.length === 0) && applicationKey) {
+    details.secretKey = applicationKey;
+  }
+  delete details.keyId;
+  delete details.applicationKey;
+  delete details.appKey;
+  canonicalizeS3CredentialFields(details);
+}
+
+export function canonicalizeObjectStorageCredentialFields(
+  provider: string,
+  details: Record<string, unknown>,
+): void {
+  if (provider === 'backblaze') canonicalizeBackblazeCredentialFields(details);
+  else canonicalizeS3CredentialFields(details);
+}
+
 // A destination setting can't be submitted in the stored (sealed) format:
 // the server would open it as if it had sealed it itself. See
 // findCiphertextShapedValue.
@@ -158,7 +189,7 @@ const DETAILS_IN_STORED_FORMAT_MESSAGE = 'Destination settings cannot contain va
 
 export const configSchema = z.object({
   name: z.string().min(1),
-  provider: z.enum(['s3', 'local']),
+  provider: z.enum(['s3', 'local', 'backblaze']),
   enabled: z.boolean().optional(),
   encryption: z.boolean().optional(),
   isDefault: z.boolean().optional(),
@@ -174,10 +205,20 @@ export const configSchema = z.object({
   if (targetError) {
     ctx.addIssue({ code: 'custom', message: targetError, path: ['details', 'path'] });
   }
-  if (data.provider !== 's3') return;
-  const { error } = validateS3Details(data.details ?? {});
+  if (!isS3CompatibleBackupProvider(data.provider)) return;
+  const details = { ...(data.details ?? {}) };
+  canonicalizeObjectStorageCredentialFields(data.provider, details);
+  const { error, endpoint } = validateS3Details(details);
   if (error) {
     ctx.addIssue({ code: 'custom', message: error, path: ['details'] });
+    return;
+  }
+  if (data.provider === 'backblaze' && !endpoint) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Backblaze B2 endpoint is required (for example s3.us-west-004.backblazeb2.com)',
+      path: ['details', 'endpoint'],
+    });
   }
 });
 

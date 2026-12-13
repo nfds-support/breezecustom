@@ -247,6 +247,7 @@ export * from './aiModelRegistryCutover';
 export * from './aiModelRegistryLegacyArchive';
 export * from './aiInvocations';
 export * from './aiUsageCharges';
+export * from './backblazeBilling';
 export * from './autopay';
 export * from './autopaySetupAttempts';
 export * from './deviceOwnershipEpochs';

@@ -8,7 +8,7 @@ import {
   PutObjectRetentionCommand,
   type S3Client,
 } from '@aws-sdk/client-s3';
-import { deriveS3RegionFromEndpoint } from '@breeze/shared';
+import { deriveS3RegionFromEndpoint, isS3CompatibleBackupProvider } from '@breeze/shared';
 import { buildS3Client, type S3ClientOverrides } from './recoveryMediaService';
 import { asRecord, getStringValue } from './recoveryBootstrap';
 import { physicalKeyFor, snapshotKeyRootOf } from './backupKeyLayout';
@@ -142,7 +142,7 @@ function normalizeStoragePrefix(
 ): string {
   const rawStoragePrefix = getStringValue(snapshotMetadata, 'storagePrefix');
   if (rawStoragePrefix) {
-    const withoutBucket = provider === 's3'
+    const withoutBucket = isS3CompatibleBackupProvider(provider)
       ? rawStoragePrefix.replace(/^s3:\/\/[^/]+\//, '')
       : rawStoragePrefix;
     const normalized = withoutBucket.replace(/^\/+|\/+$/g, '');
@@ -173,7 +173,7 @@ function snapshotStoragePrefixFor(input: SnapshotStorageInput, provider: string 
   const root = snapshotKeyRootOf({ keyLayout: input.keyLayout, keyPrefix: input.keyPrefix });
   if (!root) throw new Error(`Snapshot ${input.snapshotId} has a storage key root this server cannot read`);
   if (root.layout === 'legacy_flat') return normalizeStoragePrefix(provider, asRecord(input.metadata), input.snapshotId);
-  if (provider !== 's3') throw new Error(`Snapshot ${input.snapshotId} has a prefixed storage key root on a non-S3 destination`);
+  if (!isS3CompatibleBackupProvider(provider)) throw new Error(`Snapshot ${input.snapshotId} has a prefixed storage key root on a non-S3 destination`);
   return physicalKeyFor(root, `${BACKUP_SNAPSHOT_ROOT_DIR}/${input.snapshotId}`);
 }
 
@@ -327,7 +327,7 @@ export async function* iterateBackupObjectsUnderPrefix(input: {
 }): AsyncGenerator<BackupObjectListing[]> {
   const provider = input.provider ?? null;
   const providerConfig = asRecord(input.providerConfig);
-  if (provider === 's3') {
+  if (isS3CompatibleBackupProvider(provider)) {
     yield* iterateS3ObjectsWithLastModified(providerConfig, input.prefix);
     return;
   }
@@ -470,7 +470,7 @@ export async function fetchBackupObjectBytes(input: {
 }): Promise<Uint8Array> {
   const provider = input.provider ?? null;
   const providerConfig = asRecord(input.providerConfig);
-  if (provider === 's3') return fetchS3ObjectBytes(providerConfig, input.key, input.maxBytes);
+  if (isS3CompatibleBackupProvider(provider)) return fetchS3ObjectBytes(providerConfig, input.key, input.maxBytes);
   if (provider === 'local') return fetchLocalObjectBytes(providerConfig, input.key, input.maxBytes, input.orgId, input.configId);
   throw new Error(`Provider ${provider ?? 'unknown'} does not support object fetch for GC`);
 }
@@ -557,7 +557,7 @@ export async function openBackupObjectStream(input: {
 }): Promise<NodeJS.ReadableStream> {
   const provider = input.provider ?? null;
   const providerConfig = asRecord(input.providerConfig);
-  if (provider === 's3') return openS3ObjectStream(providerConfig, input.key, input.maxBytes);
+  if (isS3CompatibleBackupProvider(provider)) return openS3ObjectStream(providerConfig, input.key, input.maxBytes);
   if (provider === 'local') return openLocalObjectStream(providerConfig, input.key, input.maxBytes, input.orgId, input.configId);
   throw new Error(`Provider ${provider ?? 'unknown'} does not support object fetch for GC`);
 }
@@ -584,7 +584,7 @@ export async function fetchBackupObjectText(input: {
 }): Promise<string> {
   const provider = input.provider ?? null;
   const providerConfig = asRecord(input.providerConfig);
-  if (provider === 's3') return fetchS3ObjectText(providerConfig, input.key, input.maxBytes);
+  if (isS3CompatibleBackupProvider(provider)) return fetchS3ObjectText(providerConfig, input.key, input.maxBytes);
   if (provider === 'local') return fetchLocalObjectText(providerConfig, input.key, input.maxBytes, input.orgId, input.configId);
   throw new Error(`Provider ${provider ?? 'unknown'} does not support object fetch for GC`);
 }
@@ -709,7 +709,7 @@ export async function deleteBackupObjectKeys(input: {
   if (input.keys.length === 0) return { deletedKeys: [], failedKeys: [] };
   const provider = input.provider ?? null;
   const providerConfig = asRecord(input.providerConfig);
-  if (provider === 's3') return deleteS3ObjectKeys(providerConfig, input.keys);
+  if (isS3CompatibleBackupProvider(provider)) return deleteS3ObjectKeys(providerConfig, input.keys);
   if (provider === 'local') return deleteLocalObjectKeys(providerConfig, input.keys, input.orgId, input.configId);
   throw new Error(`Provider ${provider ?? 'unknown'} does not support object deletion for GC`);
 }
@@ -843,14 +843,14 @@ async function applyS3PrefixRetention(
 
 export async function deleteBackupSnapshotArtifacts(input: SnapshotStorageInput): Promise<void> {
   const provider = input.provider ?? null;
-  if (provider !== 's3' && provider !== 'local') {
+  if (!isS3CompatibleBackupProvider(provider) && provider !== 'local') {
     return;
   }
 
   const providerConfig = asRecord(input.providerConfig);
   const storagePrefix = snapshotStoragePrefixFor(input, provider);
 
-  if (provider === 's3') {
+  if (isS3CompatibleBackupProvider(provider)) {
     await deleteS3Prefix(providerConfig, storagePrefix);
     return;
   }
@@ -865,7 +865,7 @@ export async function applyBackupSnapshotImmutability(
   const providerConfig = asRecord(input.providerConfig);
   const storagePrefix = snapshotStoragePrefixFor(input, provider);
 
-  if (provider === 's3') {
+  if (isS3CompatibleBackupProvider(provider)) {
     return applyS3PrefixRetention(providerConfig, storagePrefix, input.retainUntil);
   }
 
@@ -879,11 +879,11 @@ export async function checkBackupProviderCapabilities(input: {
   configId?: string;
 }): Promise<ProviderCapabilityStatus> {
   const provider = input.provider ?? null;
-  if (provider !== 's3') {
+  if (!isS3CompatibleBackupProvider(provider)) {
     return {
       objectLock: {
         supported: false,
-        error: 'Object lock is only supported for S3 providers',
+        error: 'Object lock is only supported for S3 and Backblaze B2 destinations',
       },
     };
   }

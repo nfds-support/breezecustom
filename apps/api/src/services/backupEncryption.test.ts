@@ -22,7 +22,7 @@ describe('backup encryption policy', () => {
       encryption: true,
       provider: 'local',
       providerConfig: { path: '/backups' },
-    })).toThrow('Backup encryption is currently enforceable only for S3 storage');
+    })).toThrow('Backup encryption is currently enforceable only for S3 and Backblaze B2 storage');
   });
 
   it('accepts S3 SSE-S3 as an enforceable provider encryption policy', () => {

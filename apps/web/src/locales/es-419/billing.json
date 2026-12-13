@@ -2655,6 +2655,14 @@
     "partialSave": "Se guardó el perfil de facturación, pero no los demás ajustes de facturación. Vuelve a guardar para terminar.",
     "aiUsage": "Uso de IA: {{summary}}"
   },
+  "backblazeBilling": {
+    "title": "Almacenamiento Backblaze B2",
+    "help": "Cada mes cerrado, los gigabytes almacenados en Backblaze se cobran a esta tarifa. Un gigabyte son 1.000.000.000 bytes. El cargo se agrega al armar facturas desde el trabajo no facturado. El almacenamiento S3 común no se cobra aquí.",
+    "pricePerGb": "Precio por GB almacenado ({{currency}})",
+    "save": "Guardar precio de Backblaze",
+    "saved": "Precio de almacenamiento Backblaze guardado.",
+    "saveFailed": "No se pudo guardar el precio de almacenamiento Backblaze."
+  },
   "rates": {
     "title": "Tarifas",
     "description": "Define las tarifas de mano de obra por perfil de facturación y tipo de trabajo. Los cambios se aplican a nuevos registros de tiempo.",

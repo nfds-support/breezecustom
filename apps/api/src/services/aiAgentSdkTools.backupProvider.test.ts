@@ -2,7 +2,7 @@
  * The chat/agent SDK declaration of `manage_backup_configs` hand-mirrors the
  * core tool schema. Its `provider` enum must offer exactly the providers the
  * core schema accepts (s3, local), so a model is never told a value the
- * handler then refuses.
+ * handler then refuses. Backblaze is accepted because create accepts it.
  *
  * No vi.mock: this needs the real declaration, same as
  * aiAgentSdkTools.registryParity.contract.test.ts.
@@ -25,11 +25,11 @@ function sdkProviderSchema(): z.ZodType {
 }
 
 describe('manage_backup_configs SDK declaration: provider', () => {
-  it.each(['s3', 'local'])('accepts %s', (provider) => {
+  it.each(['s3', 'local', 'backblaze'])('accepts %s', (provider) => {
     expect(sdkProviderSchema().safeParse(provider).success).toBe(true);
   });
 
-  it.each(['azure_blob', 'google_cloud', 'backblaze'])('refuses %s, which the core schema refuses', (provider) => {
+  it.each(['azure_blob', 'google_cloud'])('refuses %s, which the core schema refuses', (provider) => {
     expect(sdkProviderSchema().safeParse(provider).success).toBe(false);
   });
 

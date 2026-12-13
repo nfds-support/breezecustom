@@ -16,7 +16,8 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '../db';
 import { backupConfigs } from '../db/schema';
 import { resolveBackupStorageEncryptionPlan } from './backupEncryption';
-import { canonicalizeS3CredentialFields } from '../routes/backup/schemas';
+import { isS3CompatibleBackupProvider } from '@breeze/shared';
+import { canonicalizeObjectStorageCredentialFields } from '../routes/backup/schemas';
 
 /**
  * #6511: a config stored under the AWS-idiomatic accessKeyId/
@@ -30,9 +31,9 @@ function withCanonicalS3Credentials(
   provider: string,
   providerConfig: Record<string, unknown>
 ): Record<string, unknown> {
-  if (provider !== 's3') return providerConfig;
+  if (!isS3CompatibleBackupProvider(provider)) return providerConfig;
   const copy = { ...providerConfig };
-  canonicalizeS3CredentialFields(copy);
+  canonicalizeObjectStorageCredentialFields(provider, copy);
   return copy;
 }
 

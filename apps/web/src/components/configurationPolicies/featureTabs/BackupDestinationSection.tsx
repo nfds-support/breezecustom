@@ -15,6 +15,7 @@ import {
   BACKUP_DESTINATION_PREFIX_MAX_LENGTH,
   type BackupDestinationPrefixInvalidReason,
   deriveS3RegionFromEndpoint,
+  isS3CompatibleBackupProvider,
   normalizeBackupDestinationPrefix,
 } from "@breeze/shared";
 import { formatDateTime } from "@/lib/dateTimeFormat";
@@ -22,7 +23,7 @@ import { i18n } from "@/lib/i18n";
 import { ToggleRow, FieldError } from "./backupTabPrimitives";
 
 // ── Shared types ───────────────────────────────────────────────────────────────
-export type BackupProvider = "s3" | "local";
+export type BackupProvider = "s3" | "local" | "backblaze";
 
 export type BackupConfig = {
   id: string;
@@ -120,7 +121,7 @@ function prefixReasonMessage(reason: BackupDestinationPrefixInvalidReason): stri
 
 /** The form's key-prefix error, localized; null when valid or not an S3 destination. */
 export function destinationPrefixError(form: ConfigFormState): string | null {
-  if (form.provider !== "s3") return null;
+  if (!isS3CompatibleBackupProvider(form.provider)) return null;
   const result = normalizeBackupDestinationPrefix(form.prefix);
   return result.ok ? null : prefixReasonMessage(result.reason);
 }
@@ -139,7 +140,7 @@ export function supportsProviderImmutability(
   config?: BackupConfig | null,
 ): boolean {
   return (
-    config?.provider === "s3" &&
+    isS3CompatibleBackupProvider(config?.provider) &&
     getObjectLockCapability(config)?.supported === true
   );
 }
@@ -151,7 +152,7 @@ export function capabilitySummary(config?: BackupConfig | null): string {
     );
   }
   const capability = getObjectLockCapability(config);
-  if (config.provider !== "s3") {
+  if (!isS3CompatibleBackupProvider(config.provider)) {
     return i18n.t(
       "policies:configurationPolicies.featureTabs.backupTab.capabilityS3Only",
     );
@@ -177,6 +178,7 @@ export function capabilitySummary(config?: BackupConfig | null): string {
 
 const PROVIDER_LABELS: Record<string, string> = {
   s3: "Amazon S3",
+  backblaze: "Backblaze B2",
   local: "Local disk",
 };
 
@@ -185,7 +187,7 @@ export function providerLabel(provider: string): string {
 }
 
 function objectLockText(config: BackupConfig): string {
-  if (config.provider !== "s3") {
+  if (!isS3CompatibleBackupProvider(config.provider)) {
     return i18n.t(
       "policies:configurationPolicies.featureTabs.backupTab.notSupported",
     );
@@ -222,7 +224,7 @@ function DestinationCard({
   // A read-only viewer (#12469) gets no Edit or Test: Test writes a result.
   const readOnly = useFeatureReadOnly();
   const detailLine =
-    config.provider === "s3"
+    isS3CompatibleBackupProvider(config.provider)
       ? [config.details.bucket, config.details.region]
           .filter((v): v is string => typeof v === "string" && v.length > 0)
           .join(" · ")
@@ -251,7 +253,7 @@ function DestinationCard({
       />
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          {config.provider === "s3" ? (
+          {isS3CompatibleBackupProvider(config.provider) ? (
             <Cloud className="h-4 w-4 shrink-0 text-muted-foreground" />
           ) : (
             <Server className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -608,7 +610,7 @@ export default function BackupDestinationSection({
                   "policies:configurationPolicies.featureTabs.backupTab.provider",
                 )}
               </label>
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+              <div className="mt-2 grid gap-3 sm:grid-cols-3">
                 {(
                   [
                     {
@@ -618,6 +620,16 @@ export default function BackupDestinationSection({
                       ),
                       description: i18n.t(
                         "policies:configurationPolicies.featureTabs.backupTab.aWSS3MinIOWasabiBackblazeB2",
+                      ),
+                      icon: Cloud,
+                    },
+                    {
+                      value: "backblaze" as const,
+                      label: i18n.t(
+                        "policies:configurationPolicies.featureTabs.backupTab.backblazeB2",
+                      ),
+                      description: i18n.t(
+                        "policies:configurationPolicies.featureTabs.backupTab.backblazeB2Description",
                       ),
                       icon: Cloud,
                     },
@@ -669,7 +681,7 @@ export default function BackupDestinationSection({
             </div>
           )}
 
-          {form.provider === "s3" && (
+          {isS3CompatibleBackupProvider(form.provider) && (
             <div className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
@@ -793,11 +805,13 @@ export default function BackupDestinationSection({
                     {i18n.t(
                       "policies:configurationPolicies.featureTabs.backupTab.customEndpoint",
                     )}
-                    <span className="text-muted-foreground/60">
-                      {i18n.t(
-                        "policies:configurationPolicies.featureTabs.backupTab.optional2",
-                      )}
-                    </span>
+                    {form.provider !== "backblaze" && (
+                      <span className="text-muted-foreground/60">
+                        {i18n.t(
+                          "policies:configurationPolicies.featureTabs.backupTab.optional2",
+                        )}
+                      </span>
+                    )}
                   </label>
                   <input
                     value={form.endpoint}
@@ -821,10 +835,15 @@ export default function BackupDestinationSection({
                     className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                   />
                   <p className="mt-1 chart-legend-xs text-muted-foreground">
-                    {i18n.t(
-                      "policies:configurationPolicies.featureTabs.backupTab.forMinIOWasabiBackblazeB2Etc",
-                    )}
+                    {form.provider === "backblaze"
+                      ? i18n.t(
+                          "policies:configurationPolicies.featureTabs.backupTab.backblazeEndpointHelp",
+                        )
+                      : i18n.t(
+                          "policies:configurationPolicies.featureTabs.backupTab.forMinIOWasabiBackblazeB2Etc",
+                        )}
                   </p>
+                  <FieldError message={fieldErrors.endpoint} />
                 </div>
               </div>
             </div>
@@ -856,7 +875,7 @@ export default function BackupDestinationSection({
 
           {/* Encryption is enforceable only for S3 (SSE); the API rejects it for
               local paths, so don't offer a control that can never save. */}
-          {form.provider === "s3" && (
+          {isS3CompatibleBackupProvider(form.provider) && (
             <ToggleRow
               label={i18n.t(
                 "policies:configurationPolicies.featureTabs.backupTab.encryptionLabel",

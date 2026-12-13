@@ -327,6 +327,7 @@ const PARTNER_TENANT_TABLES: ReadonlyMap<string, string> = new Map<string, strin
   ['voipms_subaccounts', 'partner_id'],
   ['voipms_did_snapshots', 'partner_id'],
   ['voipms_period_charges', 'partner_id'],
+  ['backblaze_billing_settings', 'partner_id'],
   // ai_memory_blocks (Wisp W03 #9909): partner-axis anchor (tenant_partner_id)
   // with owner sub-axes — owner_kind user | org | partner, each owner bound to
   // the anchor by a DEFERRABLE composite FK (users / organizations (id,

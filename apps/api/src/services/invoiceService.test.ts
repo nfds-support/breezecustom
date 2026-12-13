@@ -123,6 +123,7 @@ vi.mock('./invoiceAssembly', async (importOriginal) => ({
   gatherOrgTimeEntries: vi.fn(),
   gatherOrgParts: vi.fn(),
   gatherOrgAiUsageCharges: vi.fn(),
+  gatherOrgBackblazeStorageCharges: vi.fn().mockResolvedValue({ included: [], blockedByCurrency: {}, missingRate: [], heldForHourBlock: { count: 0, hours: 0 } }),
   gatherTicketBillables: vi.fn(),
 }));
 

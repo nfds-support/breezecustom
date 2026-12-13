@@ -182,7 +182,7 @@ func managerFromBackupRunPayload(payload json.RawMessage) (*backup.BackupManager
 	}
 	var provider providers.BackupProvider
 	switch p.Provider {
-	case "s3":
+	case "s3", "backblaze":
 		accessKey, secretKey := p.ProviderConfig.credentials()
 		// #6511: fail loudly here rather than let an S3Provider with empty
 		// credentials fall through to the AWS SDK's default credential
@@ -194,6 +194,11 @@ func managerFromBackupRunPayload(payload json.RawMessage) (*backup.BackupManager
 		// the same failure mode recurring for any other reason.
 		if accessKey == "" || secretKey == "" {
 			return nil, fmt.Errorf("s3 backup provider config is missing accessKey/secretKey (and accessKeyId/secretAccessKey)")
+		}
+		// Backblaze B2 is the S3-compatible API. Without its endpoint the
+		// client would talk to AWS, which is not this destination.
+		if p.Provider == "backblaze" && strings.TrimSpace(p.ProviderConfig.Endpoint) == "" {
+			return nil, fmt.Errorf("backblaze backup provider config is missing endpoint")
 		}
 		provider = providers.NewS3ProviderWithEndpoint(
 			p.ProviderConfig.Bucket, p.ProviderConfig.Region, p.ProviderConfig.Endpoint,
@@ -417,13 +422,16 @@ func restoreProviderFromPayload(payload json.RawMessage) (providers.BackupProvid
 		return nil, nil
 	}
 	switch p.Provider {
-	case "s3":
+	case "s3", "backblaze":
 		accessKey, secretKey := p.ProviderConfig.credentials()
 		// #6511: same fail-loud guard as managerFromBackupRunPayload — see
 		// its comment for why this must not fall through to the AWS SDK's
 		// default credential chain.
 		if accessKey == "" || secretKey == "" {
 			return nil, fmt.Errorf("s3 backup provider config is missing accessKey/secretKey (and accessKeyId/secretAccessKey)")
+		}
+		if p.Provider == "backblaze" && strings.TrimSpace(p.ProviderConfig.Endpoint) == "" {
+			return nil, fmt.Errorf("backblaze backup provider config is missing endpoint")
 		}
 		return providers.NewS3ProviderWithEndpoint(
 			p.ProviderConfig.Bucket, p.ProviderConfig.Region, p.ProviderConfig.Endpoint,

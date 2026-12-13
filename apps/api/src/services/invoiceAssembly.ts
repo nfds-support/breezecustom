@@ -1,6 +1,6 @@
 import { and, eq, ne, gte, lte, sql } from 'drizzle-orm';
 import { db } from '../db';
-import { aiUsageCharges, timeEntries, ticketParts } from '../db/schema';
+import { aiUsageCharges, backblazeStorageCharges, timeEntries, ticketParts } from '../db/schema';
 import { computeLineTotal } from './invoiceMath';
 import type { InvoiceLineSourceType } from './invoiceTypes';
 import { billedLaborMinutes, laborHours, roundToCurrency, type BillingStatus } from '@breeze/shared';
@@ -354,6 +354,37 @@ export function aiUsageChargeToLineSpec(r: AiUsageChargeRow, currencyCode: strin
  *  'unpriced' (no client price) and 'billed' never are. Other-currency charges
  *  come back under `blockedByCurrency`, never converted. Runs under the
  *  caller's RLS context. */
+export function backblazeStorageChargeToLineSpec(r: {
+  id: string; periodStart: string; storedGb: string; amount: string | null;
+}, currencyCode: string): DraftLineSpec {
+  if (r.amount == null) throw new Error(`Backblaze storage charge ${r.id} is unpriced and cannot become an invoice line`);
+  const month = r.periodStart.slice(0, 7);
+  const unitPrice = roundToCurrency(r.amount, currencyCode);
+  return {
+    sourceType: 'backblaze_storage', sourceId: r.id, catalogItemId: null, ticketId: null,
+    description: `Backblaze B2 storage — ${month} · ${r.storedGb} GB`,
+    quantity: '1.00', unitPrice, costBasis: null, taxable: false, customerVisible: true,
+    lineTotal: computeLineTotal('1.00', unitPrice, currencyCode), isUnapprovedTime: false, workedMinutes: null, workDate: null,
+  };
+}
+
+export async function gatherOrgBackblazeStorageCharges(
+  orgId: string, through: Date, headerCurrency: string,
+): Promise<AssemblyResult> {
+  const rows = await db.select({
+    id: backblazeStorageCharges.id,
+    periodStart: backblazeStorageCharges.periodStart,
+    storedGb: backblazeStorageCharges.storedGb,
+    amount: backblazeStorageCharges.amount,
+    currencyCode: backblazeStorageCharges.currencyCode,
+  }).from(backblazeStorageCharges).where(and(
+    eq(backblazeStorageCharges.orgId, orgId),
+    eq(backblazeStorageCharges.billingStatus, 'not_billed'),
+    lte(backblazeStorageCharges.periodStart, through.toISOString().slice(0, 10)),
+  )).orderBy(backblazeStorageCharges.periodStart, backblazeStorageCharges.id);
+  return partitionByCurrency(rows, headerCurrency, (r, c) => backblazeStorageChargeToLineSpec(r, c));
+}
+
 export async function gatherOrgAiUsageCharges(
   orgId: string, through: Date, headerCurrency: string,
   /** Document locale for the line text's number grouping (#9669). */

@@ -2655,6 +2655,14 @@
     "partialSave": "Il profilo di fatturazione è stato salvato, ma le altre impostazioni di fatturazione no. Salva di nuovo per completare.",
     "aiUsage": "Utilizzo IA: {{summary}}"
   },
+  "backblazeBilling": {
+    "title": "Archiviazione Backblaze B2",
+    "help": "Ogni mese chiuso, i gigabyte archiviati su Backblaze sono addebitati a questa tariffa. Un gigabyte è 1.000.000.000 byte. L'addebito viene aggiunto quando le fatture sono assemblate dal lavoro non fatturato. L'archiviazione S3 ordinaria non è addebitata qui.",
+    "pricePerGb": "Prezzo per GB archiviato ({{currency}})",
+    "save": "Salva prezzo Backblaze",
+    "saved": "Prezzo di archiviazione Backblaze salvato.",
+    "saveFailed": "Impossibile salvare il prezzo di archiviazione Backblaze."
+  },
   "rates": {
     "title": "Tariffe",
     "description": "Imposta le tariffe della manodopera per profilo di fatturazione e tipo di lavoro. Le modifiche si applicano alle nuove registrazioni di tempo.",

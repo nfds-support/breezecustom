@@ -17,6 +17,7 @@ import BillingDocumentsTab from './BillingDocumentsTab';
 import BillingConnectionsTab from './BillingConnectionsTab';
 import PaymentsSettingsTab from './PaymentsSettingsTab';
 import BillingRatesTab from './BillingRatesTab';
+import BackblazeBillingRate from './BackblazeBillingRate';
 import BillingAgreementsTab from './BillingAgreementsTab';
 import {
   agreementDefaultsDraft,
@@ -340,7 +341,12 @@ export default function PartnerBillingSettingsPage() {
           canEdit={canEditAgreements} missingSendGrant={canWrite && !hasAgreementsSendGrant}
         />
       )}
-      {activeTab === 'rates' && <BillingRatesTab currencyCode={currencyCode} />}
+      {activeTab === 'rates' && (
+        <>
+          <BillingRatesTab currencyCode={currencyCode} />
+          <BackblazeBillingRate currencyCode={currencyCode} canWrite={canWrite} />
+        </>
+      )}
       {activeTab === 'connections' && <BillingConnectionsTab />}
       {activeTab === 'payments' && <div data-testid="autopay-fee-settings-page"><PaymentsSettingsTab /></div>}
       </div>

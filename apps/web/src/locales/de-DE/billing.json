@@ -2655,6 +2655,14 @@
     "partialSave": "Das Abrechnungsprofil wurde gespeichert, die übrigen Abrechnungseinstellungen jedoch nicht. Klicken Sie erneut auf Speichern.",
     "aiUsage": "KI-Nutzung: {{summary}}"
   },
+  "backblazeBilling": {
+    "title": "Backblaze-B2-Speicher",
+    "help": "Für jeden abgeschlossenen Monat werden gespeicherte Backblaze-Gigabyte zu diesem Satz berechnet. Ein Gigabyte sind 1.000.000.000 Byte. Die Gebühr wird beim Zusammenstellen von Rechnungen aus nicht abgerechneter Arbeit hinzugefügt. Gewöhnlicher S3-Speicher wird hier nicht berechnet.",
+    "pricePerGb": "Preis pro gespeichertem GB ({{currency}})",
+    "save": "Backblaze-Preis speichern",
+    "saved": "Backblaze-Speicherpreis gespeichert.",
+    "saveFailed": "Der Backblaze-Speicherpreis konnte nicht gespeichert werden."
+  },
   "rates": {
     "title": "Tarife",
     "description": "Legen Sie Arbeitstarife nach Abrechnungsprofil und Arbeitsart fest. Änderungen gelten für neue Zeiteinträge.",

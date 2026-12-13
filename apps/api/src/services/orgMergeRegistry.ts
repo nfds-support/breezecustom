@@ -483,6 +483,7 @@ const SPECIAL: Record<string, OrgMergePolicy> = {
   // (REPOINT_TABLES); their run_id is a snapshot id with no FK, so nothing
   // references a run that stays behind.
   ai_usage_charge_runs: { kind: 'leave-for-erasure', note: 'per-(org, month) close marker; unique (org_id, period_start)' },
+  backblaze_storage_charge_runs: { kind: 'leave-for-erasure', note: 'per-(org, month) Backblaze close marker; unique (org_id, period_start)' },
 
   // Durable PAM actuation evidence (Track E org-merge contract,
   // specs/2026-08-31-s0-track-e-pam-org-merge-contract-design.md; PAM
@@ -918,6 +919,7 @@ const REPOINT_TABLES: readonly string[] = [
   "automation_policies",
   "automation_run_device_results",
   "automations",
+  "backblaze_storage_charges",
   "backup_chains",
   "backup_jobs",
   "backup_policies",

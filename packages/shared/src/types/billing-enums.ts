@@ -23,6 +23,9 @@ export const INVOICE_LINE_SOURCE_TYPES = [
   // AI chargeback W10 (#7608): source_id = ai_usage_charges.id. Appended last
   // (2026-11-26-100410-invoice-line-source-ai-usage.sql).
   'ai_usage',
+  // Backblaze stored-gigabyte close. source_id = backblaze_storage_charges.id.
+  // Appended last (2027-02-19-130100-invoice-line-source-backblaze-storage.sql).
+  'backblaze_storage',
 ] as const;
 
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];

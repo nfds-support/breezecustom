@@ -278,6 +278,7 @@ export const WORKER_READINESS_MANIFEST: readonly WorkerInitializerClassification
   consumers('aiInvocationRetention'),
   consumers('llmEgressRetention'),
   consumers('aiChargebackWorker'),
+  consumers('backblazeBillingWorker'),
   consumers('alertVerdictScheduler'),
   consumers('aiAgentSweepScheduler'),
   // Wisp W05b (#9917): one Worker constructed and attached unconditionally

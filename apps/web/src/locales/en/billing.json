@@ -2655,6 +2655,14 @@
     "partialSave": "The billing profile was saved, but the other billing settings were not. Retry Save to finish.",
     "aiUsage": "AI usage: {{summary}}"
   },
+  "backblazeBilling": {
+    "title": "Backblaze B2 storage",
+    "help": "Each closed month, stored Backblaze gigabytes are priced at this rate. One gigabyte is 1,000,000,000 bytes. The charge is added when invoices are assembled from unbilled work. Ordinary S3 storage is not billed here.",
+    "pricePerGb": "Price per stored GB ({{currency}})",
+    "save": "Save Backblaze price",
+    "saved": "Backblaze storage price saved.",
+    "saveFailed": "Could not save the Backblaze storage price."
+  },
   "rates": {
     "title": "Rates",
     "description": "Set labour rates by billing profile and work type. Changes apply to new time entries.",

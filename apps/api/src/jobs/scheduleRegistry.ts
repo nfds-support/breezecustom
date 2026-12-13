@@ -125,6 +125,8 @@ export const JOB_SCHEDULES = {
   // closed). Daily tier, minute ≡ 3 (mod 5), twenty minutes after contract
   // billing so the two billing producers never hold the pool together.
   'ai-chargeback-sweep': '28 5 * * *',
+  // Backblaze stored-gigabyte close. Daily tier, after AI chargeback and the SFTP sync.
+  'backblaze-billing-sweep': '48 5 * * *',
   'tdsynnex-sftp-sync': '38 5 * * *',
   'auth-browser-transition-cleanup': '58 5 * * *',
   'invoice-overdue-sweep': '8 6 * * *',

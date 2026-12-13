@@ -8,7 +8,7 @@ import { requestLikeFromSnapshot, writeAuditEvent } from './auditEvents';
 import {
   invoiceCollectionAttempts, invoices, invoiceLines, invoiceLineDevices, invoicePayments, invoiceStripePayments, organizations, partners,
   catalogBundleComponents, catalogItems, contracts, contractLines, timeEntries, ticketParts, tickets,
-  accountingEntityMappings, accountingConnections, portalBranding, aiUsageCharges
+  accountingEntityMappings, accountingConnections, portalBranding, aiUsageCharges, backblazeStorageCharges
 } from '../db/schema';
 import { sqlOpenForOverdue } from '../db/schema/invoices';
 import { getConnection } from './stripeConnectService';
@@ -38,7 +38,7 @@ import { captureException } from './sentry';
 import type { DbContextRunner } from './accounting/dbContextGuard';
 import { isInvoiceRemoteDeletedMarker, type AccountingProviderId } from './accounting/types';
 import { accountingProviderDisplayName, LEGACY_UNTARGETED_JOB_PROVIDER } from './accounting/providerRegistry';
-import { gatherOrgTimeEntries, gatherOrgParts, gatherOrgAiUsageCharges, gatherTicketBillables, mergeAssembly, type AssemblyResult, type DraftLineSpec, type MissingRateSpec } from './invoiceAssembly';
+import { gatherOrgTimeEntries, gatherOrgParts, gatherOrgAiUsageCharges, gatherOrgBackblazeStorageCharges, gatherTicketBillables, mergeAssembly, type AssemblyResult, type DraftLineSpec, type MissingRateSpec } from './invoiceAssembly';
 import { buildSellerSnapshot, buildBillToAddress } from './sellerSnapshot';
 import { hourBlockHoldWindows, isHeldForHourBlock } from './contractHourBlockHolds';
 import { planTimeLineRefresh, summarizeRefresh, type TimeLineRefreshOutcome, type TimeLineRefreshSummary } from './invoiceTimeLineRefresh';
@@ -1619,7 +1619,8 @@ export async function assembleDraftFromOrg(
   const gathered = mergeAssembly(
     await gatherOrgTimeEntries(input.orgId, from, to, inv!.currencyCode, new Date(), timeZone),
     await gatherOrgParts(input.orgId, from, to, inv!.currencyCode),
-    await gatherOrgAiUsageCharges(input.orgId, to, inv!.currencyCode, documentLocale)
+    await gatherOrgAiUsageCharges(input.orgId, to, inv!.currencyCode, documentLocale),
+    await gatherOrgBackblazeStorageCharges(input.orgId, to, inv!.currencyCode),
   );
   return finishAssembly(inv!, gathered, 'No unbilled billable work in range', actor);
 }
@@ -1697,6 +1698,7 @@ export async function issueInvoice(invoiceId: string, actor: InvoiceActor) {
     const timeIds = sourceIds('time_entry');
     const partIds = sourceIds('part');
     const aiChargeIds = sourceIds('ai_usage');
+    const backblazeChargeIds = sourceIds('backblaze_storage');
     const contractLineIds = sourceIds('contract');
 
     // 3. Lock ALL referenced source rows with NO billing-status filter (the old
@@ -1800,6 +1802,11 @@ export async function issueInvoice(invoiceId: string, actor: InvoiceActor) {
       validateBillable('AI usage charges', aiChargeIds, await db
         .select({ id: aiUsageCharges.id, orgId: aiUsageCharges.orgId, billingStatus: aiUsageCharges.billingStatus, currencyCode: aiUsageCharges.currencyCode })
         .from(aiUsageCharges).where(inArray(aiUsageCharges.id, aiChargeIds)).orderBy(aiUsageCharges.id).for('update'));
+    }
+    if (backblazeChargeIds.length) {
+      validateBillable('Backblaze storage charges', backblazeChargeIds, await db
+        .select({ id: backblazeStorageCharges.id, orgId: backblazeStorageCharges.orgId, billingStatus: backblazeStorageCharges.billingStatus, currencyCode: backblazeStorageCharges.currencyCode })
+        .from(backblazeStorageCharges).where(inArray(backblazeStorageCharges.id, backblazeChargeIds)).orderBy(backblazeStorageCharges.id).for('update'));
     }
     // Source-vs-header currency is asserted in validateBillable on the LOCKED rows (wave 4, #3776).
 
@@ -1940,6 +1947,14 @@ export async function issueInvoice(invoiceId: string, actor: InvoiceActor) {
         .returning({ id: aiUsageCharges.id });
       if (flipped.length !== aiChargeIds.length) {
         throw new InvoiceServiceError('AI usage charges changed under the issuance lock', 500, 'CONCURRENT_MODIFICATION');
+      }
+    }
+    if (backblazeChargeIds.length) {
+      const flipped = await db.update(backblazeStorageCharges).set({ billingStatus: 'billed', updatedAt: issueDate })
+        .where(and(inArray(backblazeStorageCharges.id, backblazeChargeIds), eq(backblazeStorageCharges.orgId, inv.orgId), eq(backblazeStorageCharges.billingStatus, 'not_billed')))
+        .returning({ id: backblazeStorageCharges.id });
+      if (flipped.length !== backblazeChargeIds.length) {
+        throw new InvoiceServiceError('Backblaze storage charges changed under the issuance lock', 500, 'CONCURRENT_MODIFICATION');
       }
     }
     await planAutopayForInvoice(db, invoiceId);
@@ -2731,6 +2746,7 @@ export async function voidInvoice(invoiceId: string, reason: string, opts: { rei
     const timeIds = [...new Set(srcLines.filter((l) => l.sourceType === 'time_entry' && l.sourceId).map((l) => l.sourceId!))].sort();
     const partIds = [...new Set(srcLines.filter((l) => l.sourceType === 'part' && l.sourceId).map((l) => l.sourceId!))].sort();
     const aiChargeIds = [...new Set(srcLines.filter((l) => l.sourceType === 'ai_usage' && l.sourceId).map((l) => l.sourceId!))].sort();
+    const backblazeChargeIds = [...new Set(srcLines.filter((l) => l.sourceType === 'backblaze_storage' && l.sourceId).map((l) => l.sourceId!))].sort();
     const contractLineIds = [...new Set(srcLines.filter((l) => l.sourceType === 'contract' && l.sourceId).map((l) => l.sourceId!))].sort();
 
     // 3. Contracts, then contract_lines (parents before children, repo order).
@@ -2769,6 +2785,10 @@ export async function voidInvoice(invoiceId: string, reason: string, opts: { rei
       await db.select({ id: aiUsageCharges.id }).from(aiUsageCharges)
         .where(inArray(aiUsageCharges.id, aiChargeIds)).orderBy(aiUsageCharges.id).for('update');
     }
+    if (backblazeChargeIds.length) {
+      await db.select({ id: backblazeStorageCharges.id }).from(backblazeStorageCharges)
+        .where(inArray(backblazeStorageCharges.id, backblazeChargeIds)).orderBy(backblazeStorageCharges.id).for('update');
+    }
 
     // 5. Historical-reissue guard, on the LOCKED contract rows.
     if (opts.reissue) {
@@ -2791,6 +2811,7 @@ export async function voidInvoice(invoiceId: string, reason: string, opts: { rei
     if (timeIds.length) await db.update(timeEntries).set({ billingStatus: 'not_billed', updatedAt: now }).where(inArray(timeEntries.id, timeIds));
     if (partIds.length) await db.update(ticketParts).set({ billingStatus: 'not_billed', updatedAt: now }).where(inArray(ticketParts.id, partIds));
     if (aiChargeIds.length) await db.update(aiUsageCharges).set({ billingStatus: 'not_billed', updatedAt: now }).where(inArray(aiUsageCharges.id, aiChargeIds));
+    if (backblazeChargeIds.length) await db.update(backblazeStorageCharges).set({ billingStatus: 'not_billed', updatedAt: now }).where(inArray(backblazeStorageCharges.id, backblazeChargeIds));
 
     if (!opts.reissue) return;
     // Clone source-backed lines into a fresh draft (released rows are not_billed

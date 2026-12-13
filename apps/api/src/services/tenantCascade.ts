@@ -428,6 +428,8 @@ const CORE_ORG_CASCADE_DELETE_ORDER: ReadonlyArray<string> = Object.freeze([
   'ai_usage_charge_claims',
   'ai_usage_charge_runs',
   'ai_usage_charges',
+  'backblaze_storage_charge_runs',
+  'backblaze_storage_charges',
   'alert_correlation_groups',
   'alert_correlation_members',
   // Principal-namespaced external ticket refs cascade with their alert/org.

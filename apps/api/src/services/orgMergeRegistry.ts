@@ -1474,6 +1474,9 @@ const REPOINT_TABLES: readonly string[] = [
   "user_risk_events",
   "users",
   "vault_snapshot_inventory",
+  "voipms_did_snapshots",
+  "voipms_period_charges",
+  "voipms_subaccounts",
   // Repoint event ownership; the stored payload stays a send-time snapshot.
   "webhook_deliveries",
   "webhooks",

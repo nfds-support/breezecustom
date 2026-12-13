@@ -18,6 +18,7 @@ import {
   type M365CustomerGraphActionsCallbackResult,
 } from "./M365CustomerGraphActionsCard";
 import Pax8Integration from "./Pax8Integration";
+import VoipmsIntegration from "./VoipmsIntegration";
 import TdSynnexCatalogPanel from "../settings/TdSynnexCatalogPanel";
 import TdSynnexEcExpressPanel from "../settings/TdSynnexEcExpressPanel";
 import TdSynnexSftpPanel from "../settings/TdSynnexSftpPanel";
@@ -55,6 +56,7 @@ type TabId =
   | "security"
   | "cloud-tenants"
   | "distributors"
+  | "voipms"
   | "accounting"
   | "unifi"
   | "backup";
@@ -73,6 +75,7 @@ const tabs: { id: TabId; labelKey: string }[] = [
   { id: "backup", labelKey: "integrationsPage.backup" },
   { id: "unifi", labelKey: "integrationsPage.unifi" },
   { id: "distributors", labelKey: "integrationsPage.distributors" },
+  { id: "voipms", labelKey: "integrationsPage.voipms" },
   { id: "accounting", labelKey: "integrationsPage.accounting" },
   { id: "webhooks", labelKey: "integrationsPage.webhooks" },
 ];
@@ -86,6 +89,7 @@ const tabScope: Record<TabId, "org" | "partner" | null> = {
   "cloud-tenants": "org",
   security: "partner",
   distributors: "partner",
+  voipms: "partner",
   accounting: "partner",
   unifi: "partner",
   backup: "partner",
@@ -132,6 +136,7 @@ const tabDocsPaths: Record<TabId, string> = {
   // The docs page keeps its original slug; only the tab was renamed.
   "cloud-tenants": "/features/identity-integrations/",
   distributors: "/features/distributor-integrations/",
+  voipms: "/features/integrations/",
   accounting: "/features/accounting-integrations/",
   unifi: "/features/unifi-integration/",
   backup: "/features/backup-provider-integrations/",
@@ -875,6 +880,7 @@ export default function IntegrationsPage({
           {activeTab === "distributors" &&
             !isOrgScoped &&
             distributorSubTab === "tdsynnex-sftp" && <TdSynnexSftpPanel />}
+          {activeTab === "voipms" && <VoipmsIntegration />}
           {activeTab === "accounting" && isOrgScoped && (
             <p
               className="py-12 text-center text-sm text-muted-foreground"

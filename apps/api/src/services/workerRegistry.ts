@@ -1297,6 +1297,14 @@ export const WORKER_REGISTRY: readonly WorkerRegistration[] = [
     },
   },
   {
+    name: 'voipmsSyncWorker',
+    placement: 'global',
+    load: async () => {
+      const m = await import('../jobs/voipmsSyncWorker');
+      return { init: m.initializeVoipmsSyncWorkers, shutdown: m.shutdownVoipmsSyncWorkers };
+    },
+  },
+  {
     name: 'tdSynnexSftpSyncWorker',
     placement: 'global',
     load: async () => {

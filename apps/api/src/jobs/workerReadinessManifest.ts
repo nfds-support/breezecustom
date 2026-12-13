@@ -185,6 +185,7 @@ export const WORKER_READINESS_MANIFEST: readonly WorkerInitializerClassification
   // the default configuration.
   consumers('m365SyncWorker'),
   consumers('pax8SyncWorker'),
+  consumers('voipmsSyncWorker'),
   consumers('aiModelDiscoveryWorker'),
   consumers('imageCurrencyWorker'),
   consumers('tdSynnexSftpSyncWorker'),

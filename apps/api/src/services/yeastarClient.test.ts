@@ -76,7 +76,7 @@ describe('YeastarPbxClient', () => {
         return jsonResponse({ errcode: 0, data: { device_name: 'Front', sn: 'SN1', firmware_version: '84.20' } });
       }
       if (url.includes('/extension/list')) {
-        return jsonResponse({ errcode: 0, total_number: 12, data: [{ email_addr: 'leo@sample.com', mobile_number: '15880123456' }] });
+        return jsonResponse({ errcode: 0, total_number: 12, data: [{ email_addr: 'leo@example.com', mobile_number: '15880123456' }] });
       }
       if (url.includes('/trunk/list')) {
         return jsonResponse({ errcode: 0, total_number: 3, data: [{ username: '6701' }] });
@@ -93,7 +93,7 @@ describe('YeastarPbxClient', () => {
       trunkCount: 3,
       inboundRouteCount: 7,
     });
-    expect(JSON.stringify(inventory)).not.toContain('leo@sample.com');
+    expect(JSON.stringify(inventory)).not.toContain('leo@example.com');
     expect(JSON.stringify(inventory)).not.toContain('6701');
   });
 

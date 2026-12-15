@@ -92,7 +92,7 @@ const EXPECTED_WORKER_NAMES = [
   'edrProviderSyncWorker',
   // Security agent coverage reconciliation (#6960 W03).
   'securityAgentCoverageWorker',
-  'm365SyncWorker', 'pax8SyncWorker', 'voipmsSyncWorker',
+  'm365SyncWorker', 'pax8SyncWorker', 'voipmsSyncWorker', 'yeastarSyncWorker',
   'tdSynnexSftpSyncWorker', 'logForwardingWorker', 'patchJobWorker', 'patchSchedulerWorker',
   'oemUpdatesWorker', 'maintenanceRebootWorker', 'backupWorker', 'backupSnapshotCleanupWorker', 'backupSnapshotFileIndexWorker', 'backupSnapshotAttestationWorker', 'backupWriteSessionJanitor', 'sensitiveDataWorker',
   // YARA/IOC scanning W01 (#6263) — dispatches security.scan agent commands.

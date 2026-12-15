@@ -1305,6 +1305,14 @@ export const WORKER_REGISTRY: readonly WorkerRegistration[] = [
     },
   },
   {
+    name: 'yeastarSyncWorker',
+    placement: 'global',
+    load: async () => {
+      const m = await import('../jobs/yeastarSyncWorker');
+      return { init: m.initializeYeastarSyncWorkers, shutdown: m.shutdownYeastarSyncWorkers };
+    },
+  },
+  {
     name: 'tdSynnexSftpSyncWorker',
     placement: 'global',
     load: async () => {

@@ -160,6 +160,7 @@ const protectedNames = [
   'Windows Update',
   'Windows',
   'XProtect',
+  'Yeastar',
   'macOS',
   'winget',
   'Auth0',

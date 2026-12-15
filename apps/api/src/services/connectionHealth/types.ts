@@ -8,6 +8,7 @@ export const CONNECTION_SOURCE_KINDS = [
   'sentinelone',
   'pax8',
   'voipms',
+  'yeastar',
   'unifi',
   'backup_provider',
   'edr',

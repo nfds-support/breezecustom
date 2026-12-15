@@ -11,6 +11,7 @@ import { m365SyncSource } from './m365Sync';
 import { oauthGrantSource } from './oauthGrant';
 import { pax8Source } from './pax8';
 import { voipmsSource } from './voipms';
+import { yeastarSource } from './yeastar';
 import { sentinelOneSource } from './sentinelOne';
 import { ticketMailboxSource } from './ticketMailbox';
 import { tdSynnexSftpSource } from './tdSynnexSftp';
@@ -29,6 +30,7 @@ export const HEALTH_SOURCES: readonly HealthSource[] = [
   sentinelOneSource,
   pax8Source,
   voipmsSource,
+  yeastarSource,
   unifiSource,
   backupProviderSource,
   edrSource,

@@ -57,6 +57,7 @@ export const SEAL_FUNCTIONS: Record<string, { calls: number; holds: Hold[] }> = 
   'apps/api/src/services/partnerStripe.ts#savePartnerStripeKey': { calls: 1, holds: ['stripe_connect_accounts.api_key'] },
   'apps/api/src/services/pax8SyncService.ts#persistTokenCache': { calls: 1, holds: ['pax8_integrations.access_token_encrypted'] },
   'apps/api/src/services/voipmsSyncService.ts#sealVoipmsSecret': { calls: 1, holds: ['voipms_integrations.api_username_encrypted', 'voipms_integrations.api_password_encrypted'] },
+  'apps/api/src/services/yeastarSyncService.ts#sealYeastarSecret': { calls: 1, holds: ['yeastar_integrations.client_id_encrypted', 'yeastar_integrations.client_secret_encrypted', 'yeastar_pbxs.openapi_client_id_encrypted', 'yeastar_pbxs.openapi_client_secret_encrypted'] },
   'apps/api/src/services/pendingRegistration.ts#encryptRecordBody': { calls: 1, holds: ['transient:redis:pending-reg'] },
   'apps/api/src/services/psa/credentials.ts#encryptCredentials': { calls: 1, holds: ['psa_connections.credentials'] },
   'apps/api/src/services/quickSupportCode.ts#sealSupportCode': { calls: 1, holds: ['support_sessions.code_encrypted'] },
@@ -156,4 +157,7 @@ export const SEAL_WRAPPERS: Record<string, { holds: Hold[]; callers: Record<stri
   'ee/solutions/src/huduRoutes.ts#sealHuduApiKey': { holds: ['solutions_hudu_connections.api_key_encrypted'], callers: {} },
   'apps/api/src/services/voipmsSyncService.ts#sealVoipmsSecret': { holds: ['voipms_integrations.api_username_encrypted', 'voipms_integrations.api_password_encrypted'], callers: {} },
   'apps/api/src/services/voipmsSyncService.ts#saveVoipmsIntegration': { holds: ['voipms_integrations.api_username_encrypted', 'voipms_integrations.api_password_encrypted'], callers: { 'apps/api/src/routes/voipms.ts': 2 } },
+  'apps/api/src/services/yeastarSyncService.ts#sealYeastarSecret': { holds: ['yeastar_integrations.client_id_encrypted', 'yeastar_integrations.client_secret_encrypted', 'yeastar_pbxs.openapi_client_id_encrypted', 'yeastar_pbxs.openapi_client_secret_encrypted'], callers: {} },
+  'apps/api/src/services/yeastarSyncService.ts#saveYeastarIntegration': { holds: ['yeastar_integrations.client_id_encrypted', 'yeastar_integrations.client_secret_encrypted'], callers: { 'apps/api/src/routes/yeastar.ts': 2 } },
+  'apps/api/src/services/yeastarSyncService.ts#saveYeastarPbxCredentials': { holds: ['yeastar_pbxs.openapi_client_id_encrypted', 'yeastar_pbxs.openapi_client_secret_encrypted'], callers: { 'apps/api/src/routes/yeastar.ts': 2 } },
 };

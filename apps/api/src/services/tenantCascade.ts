@@ -1305,6 +1305,7 @@ const CORE_ORG_CASCADE_DELETE_ORDER: ReadonlyArray<string> = Object.freeze([
   // never matched by an org erasure.
   'yara_rule_sets',
   'yara_rules',
+  'yeastar_pbxs',
   // organizations is id-keyed (no org_id column). Cleared last.
   'organizations',
 ]);

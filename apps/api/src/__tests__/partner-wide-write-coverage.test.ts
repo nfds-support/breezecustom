@@ -382,6 +382,7 @@ const ALLOWED_WITHOUT_CAPABILITY_CHECK: Record<string, string> = {
   'services/partnerStripe.ts': 'gated at routes/stripeConnect/index.ts — capability check on every handler (#3916)',
   'services/pax8SyncService.ts': 'every /pax8 route passes the global capability middleware in routes/pax8.ts',
   'services/voipmsSyncService.ts': 'every /voipms route passes the global capability middleware in routes/voipms.ts',
+  'services/yeastarSyncService.ts': 'every /yeastar route passes the global capability middleware in routes/yeastar.ts',
   'services/policyEvaluationService.ts': 'partner-policy writes gated at routes/policyManagement/actions.ts; workers are system context',
   'services/scriptClone.ts': 'gated via resolveScriptCloneScope → resolveScriptCreateScope (services/scriptWrite.ts), which calls canManagePartnerWidePolicies before any partner-wide insert',
   // #6008 W01. The scanner is file-local; both gates are one import away.

@@ -248,6 +248,10 @@ export const encryptedColumnRegistry: EncryptedColumnSpec[] = [
   { table: 'solutions_hudu_connections', column: 'api_key_encrypted', kind: 'text', alwaysAad: true, readersPassBinding: true, description: 'partner Hudu Cloud API key' },
   { table: 'voipms_integrations', column: 'api_username_encrypted', kind: 'text', alwaysAad: true, readersPassBinding: true, description: 'VoIP.ms API username' },
   { table: 'voipms_integrations', column: 'api_password_encrypted', kind: 'text', alwaysAad: true, readersPassBinding: true, description: 'VoIP.ms API password' },
+  { table: 'yeastar_integrations', column: 'client_id_encrypted', kind: 'text', alwaysAad: true, readersPassBinding: true, description: 'Yeastar Partner Portal Client ID' },
+  { table: 'yeastar_integrations', column: 'client_secret_encrypted', kind: 'text', alwaysAad: true, readersPassBinding: true, description: 'Yeastar Partner Portal Client Secret' },
+  { table: 'yeastar_pbxs', column: 'openapi_client_id_encrypted', kind: 'text', alwaysAad: true, readersPassBinding: true, description: 'Yeastar Cloud PBX OpenAPI Client ID' },
+  { table: 'yeastar_pbxs', column: 'openapi_client_secret_encrypted', kind: 'text', alwaysAad: true, readersPassBinding: true, description: 'Yeastar Cloud PBX OpenAPI Client Secret' },
   // MFA secrets have their own key; rows that predate it were sealed with the
   // general key. The walker rewraps those under the MFA key instead of
   // re-sealing them, so the column stops depending on the general key.

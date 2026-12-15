@@ -1,0 +1,35 @@
+{
+  "version": "v1.2.0",
+  "metadata": {
+    "results": { "total": 3, "current_item_count": 3, "index": 0, "items_per_page": 500 }
+  },
+  "data": [
+    {
+      "id": 1,
+      "date": "2026-12-14T11:00:00+00:00",
+      "event_type": "Threat Detected",
+      "detection": "W32.Example",
+      "detection_id": "det-1",
+      "connector_guid": "20a0ce9f-44d1-4cbb-ab04-8a0705448b72",
+      "severity": "Medium",
+      "file": { "file_name": "bad.exe", "file_path": "C:\\\\Temp\\\\bad.exe", "identity": { "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } }
+    },
+    {
+      "id": 2,
+      "date": "2026-12-14T11:05:00+00:00",
+      "event_type": "Threat Quarantined",
+      "detection_id": "det-1",
+      "connector_guid": "20a0ce9f-44d1-4cbb-ab04-8a0705448b72",
+      "severity": "Medium"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-14T11:06:00+00:00",
+      "event_type": "Threat Detected",
+      "detection": "W32.Other",
+      "detection_id": "det-other",
+      "connector_guid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "severity": "High"
+    }
+  ]
+}

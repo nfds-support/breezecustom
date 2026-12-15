@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { capabilitySnapshot } from './capabilities';
 import { bitdefenderAdapter } from './bitdefender/adapter';
+import { ciscoSecureEndpointAdapter } from './ciscoSecureEndpoint/adapter';
 import { emsisoftAdapter } from './emsisoft/adapter';
 
 describe('capabilitySnapshot', () => {
@@ -25,5 +26,12 @@ describe('capabilitySnapshot', () => {
 
   it('emsisoft: partner tenants, polled detections, no installer, no actions in PR-A', () => {
     expect(capabilitySnapshot(emsisoftAdapter, [])).toEqual(['tenants:partner', 'detections:poll', 'installer:none']);
+  });
+
+  it('cisco secure endpoint: partner tenants, polled detections, no installer, no actions', () => {
+    expect(capabilitySnapshot(ciscoSecureEndpointAdapter, ['auth: XDR or Secure Client API client'])).toEqual([
+      'tenants:partner', 'detections:poll', 'installer:none',
+      'note:auth: XDR or Secure Client API client',
+    ]);
   });
 });

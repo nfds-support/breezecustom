@@ -1,0 +1,7 @@
+{
+  "meta": { "start": 0, "size": 10, "total": 2 },
+  "data": [
+    { "guid": "cust-a", "name": "Customer A", "organizationIdentifier": "orgchilda0001" },
+    { "guid": "cust-b", "name": "Customer B", "organizationIdentifier": "orgchildb0001" }
+  ]
+}

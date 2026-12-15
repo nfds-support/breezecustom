@@ -1,0 +1,16 @@
+{
+  "meta": { "start": 0, "size": 100, "total": 1 },
+  "data": [
+    {
+      "guid": "20a0ce9f-44d1-4cbb-ab04-8a0705448b72",
+      "hostname": "host-a.example.test",
+      "operatingSystem": "Windows 11",
+      "connectorVersion": "8.2.1",
+      "lastSeen": "2026-12-14T12:00:00Z",
+      "active": true,
+      "isolation": { "status": "not_isolated" },
+      "policy": { "name": "Protect" },
+      "networkAddresses": [{ "mac": "3f:1e:b2:28:25:24", "ip": "10.0.0.8" }]
+    }
+  ]
+}

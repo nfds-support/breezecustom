@@ -610,6 +610,7 @@ apps/api/src/services/discovery/agentReportedBmcLink.integration.test.ts
 apps/api/src/services/drStoredCredentialKeys.test.ts
 apps/api/src/services/edrProviders/bitdefender/adapter.installer.test.ts
 apps/api/src/services/edrProviders/bitdefender/adapter.test.ts
+apps/api/src/services/edrProviders/ciscoSecureEndpoint/adapter.test.ts
 apps/api/src/services/edrProviders/bitdefender/client.test.ts
 apps/api/src/services/edrProviders/bitdefender/normalize.test.ts
 apps/api/src/services/edrProviders/bitdefender/push.test.ts

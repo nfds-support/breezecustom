@@ -197,6 +197,8 @@ const ORG_AXIS_POLICY_EXCLUDED_TABLES: ReadonlySet<string> = new Set<string>([
   'voipms_subaccounts',
   'voipms_did_snapshots',
   'voipms_period_charges',
+  // Yeastar: partner-axis. org_id is the mapped customer, not the RLS axis.
+  'yeastar_pbxs',
   'pax8_contract_line_links',
   // pax8_orders / pax8_order_lines (2026-07-13, ordering): same shape — org_id
   // is the customer the order is FOR, not the tenancy axis. Ordering is an
@@ -327,6 +329,8 @@ const PARTNER_TENANT_TABLES: ReadonlyMap<string, string> = new Map<string, strin
   ['voipms_subaccounts', 'partner_id'],
   ['voipms_did_snapshots', 'partner_id'],
   ['voipms_period_charges', 'partner_id'],
+  ['yeastar_integrations', 'partner_id'],
+  ['yeastar_pbxs', 'partner_id'],
   ['backblaze_billing_settings', 'partner_id'],
   // ai_memory_blocks (Wisp W03 #9909): partner-axis anchor (tenant_partner_id)
   // with owner sub-axes — owner_kind user | org | partner, each owner bound to

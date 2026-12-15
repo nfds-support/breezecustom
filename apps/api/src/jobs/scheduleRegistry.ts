@@ -110,6 +110,9 @@ export const JOB_SCHEDULES = {
   // VoIP.ms sub-account, DID, and monthly usage close. Daily tier, minute 53
   // in hour 5. That minute is free in this hour.
   'voipms-sync': '53 5 * * *',
+  // Yeastar Partner Portal PBX list and mapped Cloud PBX inventory. Daily
+  // tier, minute 3 in hour 5. That minute is free in this hour.
+  'yeastar-sync': '3 5 * * *',
   // AI device file read policy W03 (#8855): nightly scrub of AI tool outputs
   // past each org's retention window. Daily tier, minute ≡ 3 (mod 5).
   'ai-tool-output-retention': '33 4 * * *',

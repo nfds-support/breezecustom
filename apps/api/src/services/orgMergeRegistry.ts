@@ -1517,6 +1517,7 @@ const REPOINT_TABLES: readonly string[] = [
   // yara_rule_sets_propagate_owner rewrites the child yara_rules owner columns
   // (yara_rules is `derived` in SPECIAL). Built-in rows (org_id NULL) never match.
   "yara_rule_sets",
+  "yeastar_pbxs",
 ];
 
 export function getOrgMergePolicies(): ReadonlyMap<string, OrgMergePolicy> {

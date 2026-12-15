@@ -19,6 +19,7 @@ import {
 } from "./M365CustomerGraphActionsCard";
 import Pax8Integration from "./Pax8Integration";
 import VoipmsIntegration from "./VoipmsIntegration";
+import YeastarIntegration from "./YeastarIntegration";
 import TdSynnexCatalogPanel from "../settings/TdSynnexCatalogPanel";
 import TdSynnexEcExpressPanel from "../settings/TdSynnexEcExpressPanel";
 import TdSynnexSftpPanel from "../settings/TdSynnexSftpPanel";
@@ -57,6 +58,7 @@ type TabId =
   | "cloud-tenants"
   | "distributors"
   | "voipms"
+  | "yeastar"
   | "accounting"
   | "unifi"
   | "backup";
@@ -76,6 +78,7 @@ const tabs: { id: TabId; labelKey: string }[] = [
   { id: "unifi", labelKey: "integrationsPage.unifi" },
   { id: "distributors", labelKey: "integrationsPage.distributors" },
   { id: "voipms", labelKey: "integrationsPage.voipms" },
+  { id: "yeastar", labelKey: "integrationsPage.yeastar" },
   { id: "accounting", labelKey: "integrationsPage.accounting" },
   { id: "webhooks", labelKey: "integrationsPage.webhooks" },
 ];
@@ -90,6 +93,7 @@ const tabScope: Record<TabId, "org" | "partner" | null> = {
   security: "partner",
   distributors: "partner",
   voipms: "partner",
+  yeastar: "partner",
   accounting: "partner",
   unifi: "partner",
   backup: "partner",
@@ -137,6 +141,7 @@ const tabDocsPaths: Record<TabId, string> = {
   "cloud-tenants": "/features/identity-integrations/",
   distributors: "/features/distributor-integrations/",
   voipms: "/features/integrations/",
+  yeastar: "/features/integrations/",
   accounting: "/features/accounting-integrations/",
   unifi: "/features/unifi-integration/",
   backup: "/features/backup-provider-integrations/",
@@ -881,6 +886,7 @@ export default function IntegrationsPage({
             !isOrgScoped &&
             distributorSubTab === "tdsynnex-sftp" && <TdSynnexSftpPanel />}
           {activeTab === "voipms" && <VoipmsIntegration />}
+          {activeTab === "yeastar" && <YeastarIntegration />}
           {activeTab === "accounting" && isOrgScoped && (
             <p
               className="py-12 text-center text-sm text-muted-foreground"

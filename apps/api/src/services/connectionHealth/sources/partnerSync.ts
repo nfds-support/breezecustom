@@ -1,6 +1,6 @@
 import { inArray, sql } from 'drizzle-orm';
 import { db } from '../../../db';
-import { huntressIntegrations, pax8Integrations, s1Integrations, voipmsIntegrations } from '../../../db/schema';
+import { huntressIntegrations, pax8Integrations, s1Integrations, voipmsIntegrations, yeastarIntegrations } from '../../../db/schema';
 import { staleAfterMinutes, type HealthVerdict } from '../../integrationStates';
 import { PERMISSIONS } from '../../permissions';
 import type { ConnectionSourceKind, HealthObservation, HealthSource } from '../types';
@@ -27,7 +27,7 @@ export type PartnerSyncRow = {
   stale: boolean;
 };
 
-type PartnerSyncTable = typeof huntressIntegrations | typeof s1Integrations | typeof pax8Integrations | typeof voipmsIntegrations;
+type PartnerSyncTable = typeof huntressIntegrations | typeof s1Integrations | typeof pax8Integrations | typeof voipmsIntegrations | typeof yeastarIntegrations;
 
 export function partnerSyncObservation(
   def: { kind: ConnectionSourceKind; displayName: string; fixHref: string; verdict: (r: PartnerSyncRow) => HealthVerdict },

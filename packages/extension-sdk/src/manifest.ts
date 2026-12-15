@@ -54,6 +54,7 @@ export const RESERVED_ROUTE_NAMESPACES = new Set([
   'ticket-response-templates', 'ticket-routing-rules', 'ticketing', 'tickets', 'time-entries', 'time-status', 'tool-sources', 'topology', 'trust', 'trust-page-template', 'tunnel-http', 'tunnel-ws',
   'tunnels', 'unifi', 'update-rings', 'user-risk', 'users', 'verify',   'viewers',
   'vnc-exchange', 'vnc-viewer', 'voipms', 'vulnerabilities', 'webhooks', 'wisp',
+  'yeastar',
 ]);
 
 export const SHARED_TABLE_ALLOWLIST: ReadonlySet<string> = new Set(['memory_blocks']);

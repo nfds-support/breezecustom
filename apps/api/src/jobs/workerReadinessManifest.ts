@@ -186,6 +186,7 @@ export const WORKER_READINESS_MANIFEST: readonly WorkerInitializerClassification
   consumers('m365SyncWorker'),
   consumers('pax8SyncWorker'),
   consumers('voipmsSyncWorker'),
+  consumers('yeastarSyncWorker'),
   consumers('aiModelDiscoveryWorker'),
   consumers('imageCurrencyWorker'),
   consumers('tdSynnexSftpSyncWorker'),

@@ -186,6 +186,7 @@ export * from './fixMemory';
 export * from './fixInstructions';
 export * from './pax8';
 export * from './voipms';
+export * from './yeastar';
 export * from './pax8Orders';
 export * from './accounting';
 export * from './onedriveHelper';

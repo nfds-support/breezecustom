@@ -211,6 +211,34 @@ const LOCATIONS: Location[] = [
     read: (v) => decryptForColumn('voipms_integrations', 'api_password_encrypted', v),
     shape: { kind: 'text', alwaysAad: true },
   },
+  {
+    table: 'yeastar_integrations',
+    column: 'client_id_encrypted',
+    writerAad: 'yeastar_integrations.client_id_encrypted',
+    read: (v) => decryptForColumn('yeastar_integrations', 'client_id_encrypted', v),
+    shape: { kind: 'text', alwaysAad: true },
+  },
+  {
+    table: 'yeastar_integrations',
+    column: 'client_secret_encrypted',
+    writerAad: 'yeastar_integrations.client_secret_encrypted',
+    read: (v) => decryptForColumn('yeastar_integrations', 'client_secret_encrypted', v),
+    shape: { kind: 'text', alwaysAad: true },
+  },
+  {
+    table: 'yeastar_pbxs',
+    column: 'openapi_client_id_encrypted',
+    writerAad: 'yeastar_pbxs.openapi_client_id_encrypted',
+    read: (v) => decryptForColumn('yeastar_pbxs', 'openapi_client_id_encrypted', v),
+    shape: { kind: 'text', alwaysAad: true },
+  },
+  {
+    table: 'yeastar_pbxs',
+    column: 'openapi_client_secret_encrypted',
+    writerAad: 'yeastar_pbxs.openapi_client_secret_encrypted',
+    read: (v) => decryptForColumn('yeastar_pbxs', 'openapi_client_secret_encrypted', v),
+    shape: { kind: 'text', alwaysAad: true },
+  },
 ];
 
 describe('rotation walker covers every durable general-key column', () => {

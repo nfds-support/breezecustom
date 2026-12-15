@@ -131,7 +131,7 @@ const EXPECTED_NAMES = [
   'edrProviderSyncWorker',
   // Security agent coverage reconciliation (#6960 W03).
   'securityAgentCoverageWorker',
-  'm365SyncWorker', 'pax8SyncWorker', 'voipmsSyncWorker',
+  'm365SyncWorker', 'pax8SyncWorker', 'voipmsSyncWorker', 'yeastarSyncWorker',
   'tdSynnexSftpSyncWorker', 'logForwardingWorker', 'patchJobWorker', 'patchSchedulerWorker',
   'maintenanceRebootWorker', 'oemUpdatesWorker', 'backupWorker', 'backupSnapshotCleanupWorker', 'backupSnapshotFileIndexWorker', 'backupSnapshotAttestationWorker', 'backupWriteSessionJanitor', 'sensitiveDataWorker', 'securityScanWorker', 'peripheralJobs',
   'deviceGroupJobs', 'partnerGroupEvaluationJobs', 'orgGroupEvaluationJobs', 'timeRelativeGroupSweep', 'savedFilterConversion',

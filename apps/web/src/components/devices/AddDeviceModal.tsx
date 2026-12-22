@@ -862,35 +862,39 @@ export default function AddDeviceModal({
       }
       if (!parent.reused) freshParentKeyId = parent.id;
 
-      // Step 2: Download installer (use longer timeout — binary can be large)
+      // Step 2: Download installer (use longer timeout — binary can be large).
+      // Keep the abort armed through blob(): fetch() resolves when headers
+      // arrive, and a stalled MSI body would otherwise spin forever.
       const dlController = new AbortController();
       const dlTimeout = setTimeout(() => dlController.abort(), 120_000);
-      let dlRes: Response;
+      let blob: Blob;
+      let contentDisposition: string | null;
       try {
-        dlRes = await fetchWithAuth(
+        const dlRes = await fetchWithAuth(
           `/enrollment-keys/${parent.id}/installer/${selectedPlatform}?count=${deviceCount}&ttlMinutes=${ttlMinutes}${parent.reused ? "" : `&${DISCARD_ON_FAILURE}`}`,
           { signal: dlController.signal },
         );
+
+        if (!dlRes.ok) {
+          const body = await dlRes
+            .json()
+            .catch(() => ({ error: t("addDeviceModal.downloadFailed") }));
+          setDownloadError(
+            extractApiError(body) || `Download failed (${dlRes.status})`,
+          );
+          return;
+        }
+
+        downloadProduced = true;
+        blob = await dlRes.blob();
+        contentDisposition = dlRes.headers.get("Content-Disposition");
       } finally {
         clearTimeout(dlTimeout);
       }
 
-      if (!dlRes.ok) {
-        const body = await dlRes
-          .json()
-          .catch(() => ({ error: t("addDeviceModal.downloadFailed") }));
-        setDownloadError(
-          extractApiError(body) || `Download failed (${dlRes.status})`,
-        );
-        return;
-      }
-
-      downloadProduced = true;
-      const blob = await dlRes.blob();
       const filename =
-        filenameFromContentDisposition(
-          dlRes.headers.get("Content-Disposition"),
-        ) ?? fallbackInstallerFilename(selectedPlatform);
+        filenameFromContentDisposition(contentDisposition) ??
+        fallbackInstallerFilename(selectedPlatform);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

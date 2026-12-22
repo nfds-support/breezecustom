@@ -235,3 +235,52 @@ describe('EnrollDeviceStep — CLI command server URL (#8120)', () => {
     expect(command.textContent).toContain(window.location.origin);
   });
 });
+
+describe('EnrollDeviceStep — installer blob abort', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('keeps the installer abort armed until the MSI blob is fully read', async () => {
+    vi.useFakeTimers();
+    try {
+      fetchWithAuthMock.mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url === '/enrollment-keys/add-device-parent') {
+          return makeJsonResponse({ id: 'key-hang', reused: true }, true, 200);
+        }
+        if (url.startsWith('/enrollment-keys/key-hang/installer/')) {
+          const signal = (init as RequestInit | undefined)?.signal;
+          return {
+            ok: true,
+            status: 200,
+            headers: { get: () => null },
+            json: vi.fn(),
+            blob: () =>
+              new Promise((_, reject) => {
+                signal?.addEventListener('abort', () => {
+                  reject(new DOMException('The operation was aborted.', 'AbortError'));
+                });
+              }),
+          } as unknown as Response;
+        }
+        return makeJsonResponse({}, false, 404);
+      });
+
+      render(<EnrollDeviceStep orgId="org-1" siteId="site-1" onFinish={vi.fn()} />);
+      fireEvent.click(screen.getByTestId('setup-download-installer'));
+
+      await vi.waitFor(() => {
+        expect(fetchWithAuthMock).toHaveBeenCalledTimes(2);
+      });
+
+      await vi.advanceTimersByTimeAsync(120_000);
+
+      await vi.waitFor(() => {
+        expect(screen.getByText(/timed out/i)).toBeDefined();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

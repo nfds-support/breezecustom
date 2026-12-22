@@ -144,31 +144,36 @@ export default function EnrollDeviceStep({ orgId, siteId, onBack, onFinish: _onF
         return;
       }
 
-      // Download installer
+      // Download installer. Keep the abort armed through blob(): fetch()
+      // resolves when headers arrive, and a stalled MSI body would otherwise
+      // spin forever.
       const dlController = new AbortController();
       const dlTimeout = setTimeout(() => dlController.abort(), 120_000);
-      let dlRes: Response;
+      let blob: Blob;
+      let contentDisposition: string | null;
       try {
-        dlRes = await fetchWithAuth(
+        const dlRes = await fetchWithAuth(
           // discardKeyOnFailure (#7217): a failed build must not leave a
           // freshly minted parent key live. Never for a reused parent — it
           // already backs installers delivered earlier.
           `/enrollment-keys/${parent.id}/installer/${selectedPlatform}?count=${deviceCount}${parent.reused ? '' : '&discardKeyOnFailure=1'}`,
           { signal: dlController.signal },
         );
+
+        if (!dlRes.ok) {
+          const body = await dlRes.json().catch(() => ({}));
+          setDownloadError(body.error || t('setup.enroll.errors.downloadFailed', { status: dlRes.status }));
+          return;
+        }
+
+        blob = await dlRes.blob();
+        contentDisposition = dlRes.headers.get('Content-Disposition');
       } finally {
         clearTimeout(dlTimeout);
       }
 
-      if (!dlRes.ok) {
-        const body = await dlRes.json().catch(() => ({}));
-        setDownloadError(body.error || t('setup.enroll.errors.downloadFailed', { status: dlRes.status }));
-        return;
-      }
-
-      const blob = await dlRes.blob();
       const filename =
-        filenameFromContentDisposition(dlRes.headers.get('Content-Disposition'))
+        filenameFromContentDisposition(contentDisposition)
         ?? fallbackInstallerFilename(selectedPlatform);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

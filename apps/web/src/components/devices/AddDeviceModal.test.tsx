@@ -1264,4 +1264,47 @@ describe('AddDeviceModal — reuses the site parent key (#7345)', () => {
 
     expect(deleteCalls()).toHaveLength(0);
   });
+
+  it('keeps the installer abort armed until the MSI blob is fully read', async () => {
+    vi.useFakeTimers();
+    try {
+      fetchWithAuthMock.mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url === '/enrollment-keys/add-device-parent') {
+          return makeJsonResponse({ id: 'key-hang', reused: true }, true, 200);
+        }
+        if (url.startsWith('/enrollment-keys/key-hang/installer/')) {
+          const signal = (init as RequestInit | undefined)?.signal;
+          return {
+            ok: true,
+            status: 200,
+            headers: { get: () => null },
+            json: vi.fn(),
+            blob: () =>
+              new Promise((_, reject) => {
+                signal?.addEventListener('abort', () => {
+                  reject(new DOMException('The operation was aborted.', 'AbortError'));
+                });
+              }),
+          } as unknown as Response;
+        }
+        return makeJsonResponse({}, false, 404);
+      });
+
+      render(<AddDeviceModal isOpen onClose={vi.fn()} />);
+      fireEvent.click(getDownloadButton());
+
+      await vi.waitFor(() => {
+        expect(fetchWithAuthMock).toHaveBeenCalledTimes(2);
+      });
+
+      await vi.advanceTimersByTimeAsync(120_000);
+
+      await vi.waitFor(() => {
+        expect(screen.getByText(/Download timed out/)).toBeDefined();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

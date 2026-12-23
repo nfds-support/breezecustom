@@ -11,6 +11,8 @@ apps/api/src/db/schema/accounting.ts
 apps/api/src/services/aiToolSchemasBilling.ts
 apps/api/src/services/aiToolsAccountingSync.ts
 apps/api/src/services/aiGuardrails.ts
+apps/api/src/services/latestVersion.ts
+apps/api/src/services/releaseSource.ts
 apps/api/src/services/connectionHealth/sources/accounting.ts
 apps/api/src/services/orgAccountReadinessIntegrations.ts
 apps/api/src/services/integrationStates.ts
@@ -58,6 +60,7 @@ deploy/docker-compose.prod.yml
 pnpm-lock.yaml
 .github/workflows/ci.yml
 .github/workflows/release.yml
+.github/workflows/fork-release.yml
 
 # Image identity. Production must run images built from this fork.
 scripts/prod/deploy.sh

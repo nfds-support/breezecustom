@@ -4085,7 +4085,7 @@ github_repo_for_release_lookup() {
     return
   fi
 
-  printf '%s' "lanternops/breeze"
+  printf '%s' "nfds-support/breezecustom"
 }
 
 strip_release_version_prefix() {
@@ -4153,7 +4153,7 @@ fetch_latest_github_release_version() {
 breeze_version_images_published() {
   local version="$1"
   local registry="ghcr.io"
-  local namespace="lanternops/breeze"
+  local namespace="nfds-support/breezecustom"
   local repo token http_status reachable=0 missing=0
 
   for repo in api web portal binaries; do
@@ -4195,7 +4195,7 @@ confirm_breeze_version_available() {
 
   warn "Breeze ${version} is tagged but its container images are not published to GHCR."
   warn "Continuing will fail at 'docker compose up' with: not found."
-  warn "Pick the newest version listed at https://github.com/lanternops/breeze/releases"
+  warn "Pick the newest version listed at https://github.com/nfds-support/breezecustom/releases"
   warn "that has images, unless you build your own and set BREEZE_*_IMAGE_REF."
 
   if [[ "${YES_MODE}" == "true" ]]; then

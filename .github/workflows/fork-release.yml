@@ -1,0 +1,175 @@
+name: Fork Release
+
+# Self-host release for nfds-support/breezecustom. The upstream Release
+# workflow still requires LanternOps Apple, Tauri, and manifest-signing
+# environments. This workflow publishes unsigned Windows/Linux agent
+# artifacts, a signed release-artifact-manifest, and fork GHCR images.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without the leading v, for a dry build"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: read
+
+env:
+  GO_VERSION: "1.26.12"
+  REGISTRY: ghcr.io
+
+jobs:
+  build-linux-agents:
+    name: Build Linux agent binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: agent/go.sum
+      - name: Build
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ver="${VERSION#v}"
+          bash agent/scripts/build-edition.sh --edition self-host --component agent --goos linux --goarch amd64 --version "$ver" --out dist/breeze-agent-linux-amd64
+          bash agent/scripts/build-edition.sh --edition self-host --component backup --goos linux --goarch amd64 --version "$ver" --out dist/breeze-backup-linux-amd64
+          bash agent/scripts/build-edition.sh --edition self-host --component watchdog --goos linux --goarch amd64 --version "$ver" --out dist/breeze-watchdog-linux-amd64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-agents
+          path: dist/
+          if-no-files-found: error
+
+  build-windows-agents:
+    name: Build Windows agent binaries and MSI
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: agent/go.sum
+      - name: Build Windows exes
+        shell: bash
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ver="${VERSION#v}"
+          bash agent/scripts/build-edition.sh --edition self-host --component agent --goos windows --goarch amd64 --version "$ver" --out dist/breeze-agent-windows-amd64.exe
+          bash agent/scripts/build-edition.sh --edition self-host --component backup --goos windows --goarch amd64 --version "$ver" --out dist/breeze-backup-windows-amd64.exe
+          bash agent/scripts/build-edition.sh --edition self-host --component watchdog --goos windows --goarch amd64 --version "$ver" --out dist/breeze-watchdog-windows-amd64.exe
+          bash agent/scripts/build-edition.sh --edition self-host --component user-helper --goos windows --goarch amd64 --version "$ver" --windowsgui --out dist/breeze-user-helper-windows-amd64.exe
+      - name: Install WiX
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          echo "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - name: Build self-host MSI
+        shell: pwsh
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+        run: |
+          $ver = $env:VERSION.TrimStart("v")
+          pwsh agent/installer/build-msi.ps1 -Version $ver -Edition SelfHost -AgentExePath dist/breeze-agent-windows-amd64.exe -BackupExePath dist/breeze-backup-windows-amd64.exe -WatchdogExePath dist/breeze-watchdog-windows-amd64.exe -UserHelperExePath dist/breeze-user-helper-windows-amd64.exe -OutputPath dist/breeze-agent.msi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: windows-agents
+          path: dist/
+          if-no-files-found: error
+
+  build-images:
+    name: Build ${{ matrix.image }} image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - image: api
+            file: docker/Dockerfile.api
+          - image: web
+            file: docker/Dockerfile.web
+          - image: portal
+            file: apps/portal/Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        if: github.ref_type == 'tag'
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+        run: |
+          set -euo pipefail
+          ver="${VERSION#v}"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.image }}"
+          args=(--build-arg "APP_VERSION=${ver}" --build-arg "PUBLIC_APP_VERSION=${ver}")
+          if [ "${{ matrix.image }}" = "api" ]; then
+            docker build -f docker/Dockerfile.api --build-arg "APP_VERSION=${ver}" -t "${image}:${ver}" -t "${image}:latest" .
+          elif [ "${{ matrix.image }}" = "web" ]; then
+            docker build -f docker/Dockerfile.web --build-arg "PUBLIC_API_URL=" --build-arg "PUBLIC_APP_VERSION=${ver}" -t "${image}:${ver}" -t "${image}:latest" .
+          else
+            docker build -f apps/portal/Dockerfile --build-arg "PORTAL_BASE_PATH=/portal" --build-arg "PUBLIC_API_URL=" -t "${image}:${ver}" -t "${image}:latest" .
+          fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            docker push "${image}:${ver}"
+            docker push "${image}:latest"
+          fi
+
+  publish:
+    name: Publish GitHub Release
+    if: github.ref_type == 'tag'
+    needs: [build-linux-agents, build-windows-agents, build-images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Sign manifest
+        env:
+          RELEASE_MANIFEST_ED25519_PRIVATE_KEY: ${{ secrets.RELEASE_MANIFEST_ED25519_PRIVATE_KEY }}
+          RELEASE_MANIFEST_ED25519_PUBLIC_KEY: ${{ secrets.RELEASE_MANIFEST_ED25519_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          node scripts/fork/write-release-manifest.mjs \
+            --assets dist \
+            --repository "${GITHUB_REPOSITORY}" \
+            --release "${GITHUB_REF_NAME}" \
+            --source-commit "${GITHUB_SHA}"
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "NFDS fork release ${GITHUB_REF_NAME}. Unsigned self-host Windows artifacts. Server images: ghcr.io/${GITHUB_REPOSITORY,,}/{api,web,portal}."

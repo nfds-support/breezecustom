@@ -1,7 +1,13 @@
 import { captureException } from './sentry';
+import { getReleaseSourceApiBase } from './releaseSource';
 
-// Deliberately not routed through releaseSource: the staleness banner tracks upstream product releases even on BYO-signing deployments.
-const GITHUB_URL = 'https://api.github.com/repos/LanternOps/breeze/releases/latest';
+// Follow the same GitHub repository this deployment uses for agent binaries.
+// Official installs still resolve to LanternOps/breeze. This fork, and any
+// BYO-signing install, set BINARY_GITHUB_REPOSITORY so the sidebar banner
+// tracks the releases the server can actually install.
+function latestReleaseUrl(): string {
+  return `${getReleaseSourceApiBase()}/releases/latest`;
+}
 // 1h keeps us well under GitHub's 60 req/hr unauthenticated rate limit while
 // letting self-hosters see a new release within an hour.
 const TTL_MS = 60 * 60 * 1000;
@@ -40,7 +46,7 @@ export async function getLatestVersion(): Promise<LatestVersionResult> {
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   try {
-    const res = await fetch(GITHUB_URL, {
+    const res = await fetch(latestReleaseUrl(), {
       headers: {
         'User-Agent': 'breeze-rmm-api',
         Accept: 'application/vnd.github+json',

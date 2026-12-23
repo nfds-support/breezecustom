@@ -2,11 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getLatestVersion, _resetLatestVersionCache } from './latestVersion';
 
 describe('latestVersion', () => {
+  const originalEnv = process.env;
+
   beforeEach(() => {
+    process.env = { ...originalEnv };
+    delete process.env.BINARY_GITHUB_REPOSITORY;
+    delete process.env.GITHUB_REPO;
     _resetLatestVersionCache();
     vi.restoreAllMocks();
   });
   afterEach(() => {
+    process.env = originalEnv;
     vi.restoreAllMocks();
   });
 
@@ -19,9 +25,20 @@ describe('latestVersion', () => {
     expect(r.source).toBe('github');
     expect(fetchSpy).toHaveBeenCalledOnce();
     const url = fetchSpy.mock.calls[0]![0] as string;
-    expect(url).toContain('api.github.com/repos/LanternOps/breeze/releases/latest');
+    expect(url).toContain('api.github.com/repos/lanternops/breeze/releases/latest');
     const init = fetchSpy.mock.calls[0]![1] as RequestInit;
     expect((init.headers as Record<string, string>)['User-Agent']).toBe('breeze-rmm-api');
+  });
+
+  it('follows BINARY_GITHUB_REPOSITORY for the latest-release lookup', async () => {
+    process.env.BINARY_GITHUB_REPOSITORY = 'nfds-support/breezecustom';
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ tag_name: 'v0.1.0' }), { status: 200 }),
+    );
+    const r = await getLatestVersion();
+    expect(r.latest).toBe('0.1.0');
+    const url = fetchSpy.mock.calls[0]![0] as string;
+    expect(url).toBe('https://api.github.com/repos/nfds-support/breezecustom/releases/latest');
   });
 
   it('returns cached value on second call within TTL', async () => {

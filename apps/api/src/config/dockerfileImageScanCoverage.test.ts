@@ -603,6 +603,7 @@ describe('Trivy image scan covers the images we publish', () => {
     }
 
     expect(coverage).toEqual({
+      '.github/workflows/fork-release.yml:build-images': 'NO trivy-action step',
       '.github/workflows/release.yml:build-binaries-image': 'NO trivy-action step',
       '.github/workflows/release.yml:build-docker-api': 'NO trivy-action step',
       '.github/workflows/release.yml:build-docker-m365-communications-executor':
